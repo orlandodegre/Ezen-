@@ -173,6 +173,23 @@ footer {
   font-size: 12px;
   padding: 30px 15px;
 }
+textarea {
+  width: 100%; padding: 15px; margin-bottom: 14px; border-radius: 10px;
+  border: 1px solid #343a50; background: #1b2031; color: white;
+  font-size: 16px; resize: none;
+}
+input { font-size: 16px; }
+.member { text-align: left; background: #1b2031; border: 1px solid #343a50; }
+.member small { display: block; color: #a8adbf; font-weight: normal; margin-top: 4px; }
+#chatList { height: 50vh; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 8px; margin: 12px 0; }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; line-height: 1.4;
+  white-space: pre-wrap; overflow-wrap: anywhere; background: #252a3e;
+  align-self: flex-start; }
+.bubble.mine { background: #806cff; align-self: flex-end; }
+#chatForm { display: flex; gap: 8px; }
+#chatForm input { flex: 1; min-width: 0; margin: 0; }
+#chatForm button { width: auto; margin: 0; }
 </style>
 </head>
 
@@ -290,8 +307,11 @@ footer {
       <p>Ton aventure EZEN commence ici.</p>
     </div>
 
+    <button id="openMembers" style="margin-top:25px;">💬 Discussions</button>
+    <button class="secondary" id="openProfile">👤 Mon profil</button>
+
     <button class="secondary" id="logoutButton"
-      style="margin-top:25px;">
+>
       Se déconnecter
     </button>
   </section>
@@ -305,6 +325,40 @@ footer {
       <input id="newPass" type="password" minlength="6"
         placeholder="Nouveau mot de passe (6 caractères minimum)" required>
       <button type="submit" id="newButton">Enregistrer</button>
+    </form>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profile" class="page">
+    <h2>Mon profil</h2>
+    <p class="subtitle">Les membres verront ton pseudo et ta bio.</p>
+    <div id="profileMessage" class="message"></div>
+    <form id="profileForm">
+      <input id="profileUsername" type="text" placeholder="Ton pseudo" required maxlength="30">
+      <textarea id="profileBio" rows="3" maxlength="160" placeholder="Ta bio"></textarea>
+      <button type="submit">Enregistrer</button>
+    </form>
+    <div class="links"><a class="back">Retour</a></div>
+  </section>
+
+  <!-- MEMBRES -->
+  <section id="members" class="page">
+    <h2>Discussions</h2>
+    <p class="subtitle">Choisis un membre pour discuter.</p>
+    <div id="membersMessage" class="message"></div>
+    <div id="memberList"></div>
+    <div class="links"><a class="back">Retour</a></div>
+  </section>
+
+  <!-- DISCUSSION -->
+  <section id="chat" class="page">
+    <a id="chatBack">← Discussions</a>
+    <h2 id="chatName" style="margin-top:12px;"></h2>
+    <div id="chatList"></div>
+    <div id="chatMessage" class="message"></div>
+    <form id="chatForm">
+      <input id="chatInput" type="text" maxlength="1000" placeholder="Ton message" required autocomplete="off">
+      <button type="submit">Envoyer</button>
     </form>
   </section>
 
@@ -367,14 +421,116 @@ Object.entries(links).forEach(([id, page]) => {
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  let me = null;       // utilisateur connecté
+  let friend = null;   // membre avec qui je discute
+
   function showDashboard(user) {
     if (!user) return;
+    me = user;
     if (recovering) return showPage("newpassword");
     $("userName").textContent =
       "Bienvenue, " + (user.user_metadata?.username || "Membre EZEN");
     $("userEmail").textContent = user.email || "";
     showPage("dashboard");
+    loadMyName();
+    listen();
   }
+
+  async function loadMyName() {
+    const { data } = await client.from("profiles")
+      .select("username").eq("id", me.id).maybeSingle();
+    if (data) $("userName").textContent = "Bienvenue, " + data.username;
+  }
+
+  // PROFIL
+  $("openProfile").onclick = async () => {
+    clearMessage("profileMessage");
+    $("profileForm").reset();
+    showPage("profile");
+    const { data, error } = await client.from("profiles")
+      .select("username, bio").eq("id", me.id).single();
+    if (error) return showMessage("profileMessage", "Erreur : " + error.message);
+    $("profileUsername").value = data.username;
+    $("profileBio").value = data.bio;
+  };
+
+  // MEMBRES
+  async function openMembers() {
+    friend = null;
+    clearMessage("membersMessage");
+    $("memberList").replaceChildren();
+    showPage("members");
+    const { data, error } = await client.from("profiles")
+      .select("id, username, bio").neq("id", me.id).order("username").limit(100);
+    if (error) return showMessage("membersMessage", "Erreur : " + error.message);
+    if (!data.length) return showMessage("membersMessage",
+      "Aucun autre membre pour le moment.");
+    $("memberList").replaceChildren(...data.map((member) => {
+      const button = document.createElement("button");
+      button.className = "member";
+      button.textContent = member.username;
+      const bio = document.createElement("small");
+      bio.textContent = member.bio;
+      button.append(bio);
+      button.onclick = () => openChat(member);
+      return button;
+    }));
+  }
+
+  // DISCUSSION
+  function addBubble(m) {
+    if (!friend || document.querySelector(`[data-id="${m.id}"]`)) return;
+    const other = m.sender_id === me.id ? m.recipient_id : m.sender_id;
+    if (other !== friend.id) return;
+    const div = document.createElement("div");
+    div.className = "bubble" + (m.sender_id === me.id ? " mine" : "");
+    div.dataset.id = m.id;
+    div.textContent = m.content;
+    // garder l'ordre des messages
+    const after = [...$("chatList").children]
+      .find(el => Number(el.dataset.id) > m.id);
+    $("chatList").insertBefore(div, after || null);
+    $("chatList").scrollTop = $("chatList").scrollHeight;
+  }
+
+  async function loadChat() {
+    const id = friend.id;
+    const { data, error } = await client.from("messages").select("*")
+      .or(`and(sender_id.eq.${me.id},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${me.id})`)
+      .order("id", { ascending: false }).limit(100);
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    data.reverse().forEach(addBubble);
+  }
+
+  function openChat(member) {
+    friend = member;
+    clearMessage("chatMessage");
+    $("chatList").replaceChildren();
+    $("chatForm").reset();
+    $("chatName").textContent = member.username;
+    showPage("chat");
+    loadChat();
+  }
+
+  let channel = null;
+  function listen() {
+    if (channel) return;
+    channel = client.channel("messages")
+      .on("postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => addBubble(payload.new))
+      .subscribe();
+  }
+
+  // Au retour sur la page, récupérer les messages manqués
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && friend) loadChat();
+  });
+
+  $("openMembers").onclick = openMembers;
+  $("chatBack").onclick = openMembers;
+  document.querySelectorAll(".back").forEach(a =>
+    a.onclick = () => showPage("dashboard"));
 
   function handleForm(formId, messageId, busyText, action) {
     $(formId).addEventListener("submit", async (event) => {
@@ -444,9 +600,34 @@ Object.entries(links).forEach(([id, page]) => {
     showDashboard(data.user);
   });
 
+  handleForm("profileForm", "profileMessage", "Enregistrement...", async () => {
+    const username = $("profileUsername").value.trim();
+    if (!username) throw new Error("le pseudo est vide");
+    const { error } = await client.from("profiles")
+      .update({ username, bio: $("profileBio").value.trim() })
+      .eq("id", me.id).select().single();
+    if (error) throw error;
+    showMessage("profileMessage", "Profil enregistré ✅");
+    loadMyName();
+  });
+
+  handleForm("chatForm", "chatMessage", "...", async () => {
+    const content = $("chatInput").value.trim();
+    if (!content) return;
+    const { data, error } = await client.from("messages")
+      .insert({ recipient_id: friend.id, content }).select().single();
+    if (error) throw error;
+    $("chatInput").value = "";
+    addBubble(data);
+  });
+
   $("logoutButton").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
     if (error) return alert("Erreur : " + error.message);
+    if (channel) client.removeChannel(channel);
+    channel = me = friend = null;
+    $("memberList").replaceChildren();
+    $("chatList").replaceChildren();
     showPage("home");
   });
 
@@ -454,12 +635,15 @@ Object.entries(links).forEach(([id, page]) => {
     if (event === "PASSWORD_RECOVERY") recovering = true;
     if (session && ["INITIAL_SESSION", "SIGNED_IN", "PASSWORD_RECOVERY"].includes(event)) {
       // Ne pas changer de page si on est déjà connecté (retour sur l'onglet)
-      if (!$("dashboard").classList.contains("active")) showDashboard(session.user);
+      // setTimeout : Supabase interdit d'appeler la base directement ici
+      if (!me || recovering) setTimeout(() => showDashboard(session.user), 0);
     }
   });
 })();
 </script>
 </body>
 </html>
+
+
 
 
