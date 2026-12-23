@@ -269,6 +269,13 @@ nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px
 #emojiPanel { display: grid; grid-template-columns: repeat(10, 1fr); margin-bottom: 8px; }
 #emojiPanel[hidden] { display: none; }
 #emojiPanel button { background: none; padding: 6px 0; margin: 0; font-size: 22px; }
+.flame { color: #ffd45a; font-weight: bold; font-size: 14px; margin-right: 8px; }
+#flameBar { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px 20px;
+  border: 1px solid #5b2fd0; border-radius: 30px; background: linear-gradient(90deg, #15102f, #2a1270); }
+#flameBar[hidden] { display: none; }
+#flameBar span { font-size: 30px; }
+#flameBar strong { display: block; color: #ffd45a; }
+#flameBar small { color: #b49cff; }
 </style>
 </head>
 
@@ -439,6 +446,8 @@ nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px
       <div class="who"><h2 id="chatName"></h2><small id="chatStatus"></small></div>
       <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
     </div>
+    <div id="flameBar" hidden><span>🔥</span>
+      <div><strong id="flameDays"></strong><small>Votre flamme continue !</small></div></div>
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
     <div id="emojiPanel" hidden></div>
@@ -698,17 +707,19 @@ Object.entries(links).forEach(([id, page]) => {
   let loading = 0;
   async function loadContacts() {
     const turn = ++loading;
-    const [links, people, code, msgs] = await Promise.all([
+    const [links, people, code, msgs, fire] = await Promise.all([
       client.from("friendships").select("*"),
       client.from("profiles").select("id, username, bio, avatar_path, last_seen").neq("id", me.id),
       client.from("invite_codes").select("code").eq("user_id", me.id).single(),
-      client.from("messages").select("*").order("id", { ascending: false }).limit(500)
+      client.from("messages").select("*").order("id", { ascending: false }).limit(500),
+      client.rpc("streaks")
     ]);
     if (turn !== loading) return;
     const error = links.error || people.error || code.error || msgs.error;
     if (error) return showMessage("membersMessage", "Erreur : " + error.message);
     $("myCode").textContent = code.data.code;
     const byId = new Map(people.data.map(p => [p.id, p]));
+    const flames = new Map((fire.data || []).map(f => [f.friend_id, f.days]));
     const remove = (id) => () => client.from("friendships").delete().eq("id", id);
     const chats = [], invites = [];
     let received = 0;
@@ -726,6 +737,12 @@ Object.entries(links).forEach(([id, page]) => {
         };
         const el = row(person, last ? last.content : "Dis bonjour 👋", [],
           () => openChat(person, link.id), meta);
+        if (flames.has(person.id)) {
+          const flame = document.createElement("span");
+          flame.className = "flame";
+          flame.textContent = "🔥" + flames.get(person.id);
+          el.insertBefore(flame, el.querySelector(".meta"));
+        }
         el.dataset.name = person.username.toLowerCase();
         chats.push([last ? last.id : 0, el]);
       } else if (mine) {
@@ -855,6 +872,17 @@ Object.entries(links).forEach(([id, page]) => {
     if (error) return showMessage("chatMessage", "Erreur : " + error.message);
     data.reverse().forEach(addBubble);
     markRead();
+    loadFlame();
+  }
+
+  async function loadFlame() {
+    const to = friend;
+    if (!to) return;
+    const { data } = await client.rpc("streaks");
+    if (friend !== to) return;
+    const days = (data || []).find(f => f.friend_id === to.id)?.days;
+    $("flameBar").hidden = !days;
+    if (days) $("flameDays").textContent = days + (days > 1 ? " jours" : " jour");
   }
 
   function showStatus() {
@@ -871,6 +899,7 @@ Object.entries(links).forEach(([id, page]) => {
     $("chatList").replaceChildren();
     $("chatForm").reset();
     $("emojiPanel").hidden = true;
+    $("flameBar").hidden = true;
     $("chatName").textContent = member.username;
     showStatus();
     showPage("chat");
@@ -927,6 +956,7 @@ Object.entries(links).forEach(([id, page]) => {
         const m = payload.new;
         if (!m?.id) return;
         addBubble(m);
+        if (payload.eventType === "INSERT") loadFlame();
         if (friend && m.sender_id === friend.id && !m.read_at) markRead();
         changed();
       })
