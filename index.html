@@ -453,7 +453,6 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
       <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
       <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
     </div>
-    <button type="button" class="secondary" id="newGroupButton">Nouveau groupe</button>
     <input id="search" type="search" placeholder="Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
@@ -461,8 +460,8 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
 
   <!-- AJOUTER / NOTIFICATIONS -->
   <section id="invites" class="page">
-    <h2>Invitations</h2>
-    <p class="subtitle">Ajoute un contact avec son code.</p>
+    <h2>Ajouter</h2>
+    <p class="subtitle">Ajoute un ami avec son code ou crée un groupe.</p>
     <div class="codebox">Mon code
       <strong id="myCode">…</strong>
       <button type="button" class="secondary" id="copyCode">Copier mon code</button>
@@ -470,8 +469,9 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
     <form id="inviteForm">
       <input id="inviteInput" type="text" placeholder="Code de ton ami" required
         maxlength="12" autocapitalize="off" autocomplete="off">
-      <button type="submit">Envoyer une invitation</button>
+      <button type="submit">Ajouter un ami</button>
     </form>
+    <button type="button" class="secondary" id="newGroupButton">Créer un groupe</button>
     <div id="invitesMessage" class="message"></div>
     <div id="inviteList"></div>
   </section>
@@ -929,7 +929,7 @@ Object.entries(links).forEach(([id, page]) => {
       showMessage("groupMessage", "Erreur : " + error.message);
     }
   };
-  $("groupCancel").onclick = openMembers;
+  $("groupCancel").onclick = openInvites;
 
   async function openGroupInfo() {
     const group = friend;
