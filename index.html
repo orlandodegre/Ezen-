@@ -1,11 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101321">
-
 <title>EZEN - Connectés autrement</title>
 
 <style>
@@ -13,169 +13,167 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: Arial, sans-serif;
 }
 
 body {
-  font-family: Arial, sans-serif;
   background: #101321;
   color: white;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
 header {
-  padding: 25px;
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  border-bottom: 1px solid #252a3e;
 }
 
 .logo {
-  font-size: 35px;
+  font-size: 27px;
   font-weight: 900;
-  letter-spacing: 7px;
+  letter-spacing: 2px;
+  color: #8c79ff;
 }
 
-.slogan {
-  font-size: 11px;
-  color: #9298b2;
-  margin-top: 6px;
-  letter-spacing: 2px;
+header span {
+  color: #aaa;
+  font-size: 13px;
 }
 
 main {
   width: 100%;
-  max-width: 420px;
-  margin: auto;
-  padding: 25px;
+  max-width: 480px;
+  margin: 55px auto;
+  padding: 20px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.home {
   text-align: center;
+  padding-top: 35px;
 }
 
-.icon {
-  width: 85px;
-  height: 85px;
-  margin: 0 auto 30px;
-  border-radius: 25px;
-  display: grid;
-  place-items: center;
+.home h1 {
   font-size: 42px;
-  background: linear-gradient(135deg,#7964e9,#31bdb5);
+  margin-bottom: 15px;
 }
 
-h1 {
-  font-size: 32px;
-  margin-bottom: 13px;
+.home h1 span {
+  color: #8c79ff;
 }
 
-.description {
-  font-size: 14px;
+.home p {
+  color: #a8adbf;
   line-height: 1.7;
-  color: #a3a8c0;
   margin-bottom: 35px;
 }
 
+h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #a8adbf;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
 button {
-  cursor: pointer;
-}
-
-.action {
   width: 100%;
-  padding: 16px;
-  margin: 13px 0 0;
-  border-radius: 12px;
+  padding: 15px;
   border: none;
-  font-size: 15px;
+  border-radius: 12px;
+  background: #806cff;
+  color: white;
   font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-bottom: 13px;
 }
 
-.primary {
-  background: #7563df;
-  color: white;
+button:hover {
+  opacity: .9;
 }
 
-.secondary {
-  background: #20263b;
-  color: white;
-  border: 1px solid #3a405a;
-}
-
-.card {
-  background: #191d30;
-  border: 1px solid #343951;
-  border-radius: 18px;
-  padding: 22px;
-  text-align: left;
-}
-
-.card h2 {
-  text-align: center;
-  font-size: 21px;
-  margin-bottom: 20px;
-}
-
-label {
-  display: block;
-  font-size: 13px;
-  color: #b7bbd0;
-  margin: 15px 0 8px;
+button.secondary {
+  background: #252a3e;
+  border: 1px solid #414760;
 }
 
 input {
   width: 100%;
-  padding: 14px;
+  padding: 15px;
+  margin-bottom: 14px;
   border-radius: 10px;
-  border: 1px solid #414760;
-  background: #111527;
+  border: 1px solid #343a50;
+  background: #1b2031;
   color: white;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
 input:focus {
-  border-color: #8c7aff;
+  border-color: #8c79ff;
 }
 
-.back {
-  background: transparent;
-  color: #aaa9c5;
-  border: none;
-  margin-bottom: 20px;
-  font-size: 13px;
-}
-
-.link {
-  display: block;
-  color: #a99aff;
-  font-size: 13px;
-  text-align: center;
-  margin-top: 18px;
+a {
+  color: #a99cff;
+  text-decoration: none;
   cursor: pointer;
-  background: none;
-  border: none;
-  width: 100%;
 }
 
-#feedback {
-  color: #b9adff;
-  font-size: 13px;
+.links {
   text-align: center;
-  line-height: 1.6;
+  color: #aaa;
+  font-size: 14px;
   margin-top: 15px;
+  line-height: 2;
 }
 
-.hidden {
-  display: none !important;
+.message {
+  display: none;
+  padding: 13px;
+  border-radius: 10px;
+  background: #252a3e;
+  color: #d8d2ff;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+.message.show {
+  display: block;
+}
+
+.welcome-card {
+  background: #1b2031;
+  border: 1px solid #343a50;
+  border-radius: 18px;
+  padding: 25px;
+  margin-top: 25px;
+}
+
+.welcome-card p {
+  color: #a8adbf;
+  margin-top: 10px;
+  line-height: 1.6;
 }
 
 footer {
   text-align: center;
-  padding: 22px;
-  color: #777d98;
-  font-size: 11px;
+  color: #73798e;
+  font-size: 12px;
+  padding: 30px 15px;
 }
 </style>
 </head>
@@ -183,174 +181,139 @@ footer {
 <body>
 
 <header>
-  <div class="logo">EZEN</div>
-  <div class="slogan">CONNECTÉS AUTREMENT.</div>
+  <div class="logo">EZEN.</div>
+  <span>Connectés autrement.</span>
 </header>
 
 <main>
 
-<section id="home">
+  <!-- ACCUEIL -->
+  <section id="home" class="page active home">
+    <h1>Bienvenue sur <span>EZEN</span></h1>
+    <p>
+      Un nouvel espace pour se connecter, partager
+      et créer des liens autrement.
+    </p>
 
-  <div class="icon">💬</div>
+    <button id="goSignup">Créer un compte</button>
+    <button class="secondary" id="goLogin">Se connecter</button>
+  </section>
 
-  <h1>Bienvenue sur EZEN</h1>
-
-  <p class="description">
-    Un espace pour échanger, partager
-    et rester connecté avec ceux qui comptent.
-  </p>
-
-  <button class="action primary"
-    onclick="showPage('login')">
-    Se connecter
-  </button>
-
-  <button class="action secondary"
-    onclick="showPage('register')">
-    Créer un compte
-  </button>
-
-</section>
-
-<section id="login" class="hidden">
-
-  <button class="back" onclick="showPage('home')">
-    ← Retour à l'accueil
-  </button>
-
-  <div class="card">
-
-    <h2>Connexion</h2>
-
-    <form id="loginForm">
-
-      <label>Adresse e-mail</label>
-      <input id="loginEmail"
-        type="email"
-        placeholder="exemple@gmail.com"
-        autocomplete="email"
-        required>
-
-      <label>Mot de passe</label>
-      <input id="loginPassword"
-        type="password"
-        placeholder="Ton mot de passe"
-        autocomplete="current-password"
-        required>
-
-      <button class="action primary" type="submit">
-        Se connecter
-      </button>
-
-      <button class="link" type="button"
-        onclick="showPage('reset')">
-        Mot de passe oublié ?
-      </button>
-
-    </form>
-
-  </div>
-
-</section>
-
-<section id="register" class="hidden">
-
-  <button class="back" onclick="showPage('home')">
-    ← Retour à l'accueil
-  </button>
-
-  <div class="card">
-
+  <!-- INSCRIPTION -->
+  <section id="signup" class="page">
     <h2>Créer un compte</h2>
+    <p class="subtitle">Rejoins la communauté EZEN.</p>
 
-    <form id="registerForm">
+    <div id="signupMessage" class="message"></div>
 
-      <label>Nom d'utilisateur</label>
-      <input id="username"
-        type="text"
-        placeholder="Choisis ton pseudo"
-        maxlength="30"
-        autocomplete="nickname"
-        required>
+    <form id="signupForm">
+      <input id="signupUsername" type="text"
+        placeholder="Ton pseudo" required maxlength="30">
 
-      <label>Adresse e-mail</label>
-      <input id="registerEmail"
-        type="email"
-        placeholder="exemple@gmail.com"
-        autocomplete="email"
-        required>
+      <input id="signupEmail" type="email"
+        placeholder="Adresse e-mail" required>
 
-      <label>Mot de passe</label>
-      <input id="registerPassword"
-        type="password"
-        placeholder="Minimum 8 caractères"
-        minlength="8"
-        autocomplete="new-password"
-        required>
+      <input id="signupPassword" type="password"
+        placeholder="Mot de passe (6 caractères minimum)"
+        minlength="6" required>
 
-      <label>Confirmer le mot de passe</label>
-      <input id="confirmPassword"
-        type="password"
-        placeholder="Répète ton mot de passe"
-        minlength="8"
-        autocomplete="new-password"
-        required>
+      <input id="signupConfirm" type="password"
+        placeholder="Confirmer le mot de passe"
+        minlength="6" required>
 
-      <button class="action primary" type="submit">
+      <button type="submit" id="signupButton">
         Créer mon compte
       </button>
-
     </form>
 
-  </div>
+    <div class="links">
+      Déjà membre ? <a id="signupToLogin">Se connecter</a><br>
+      <a id="signupToHome">Retour à l'accueil</a>
+    </div>
+  </section>
 
-</section>
+  <!-- CONNEXION -->
+  <section id="login" class="page">
+    <h2>Content de te revoir !</h2>
+    <p class="subtitle">Connecte-toi à ton compte EZEN.</p>
 
-<section id="reset" class="hidden">
+    <div id="loginMessage" class="message"></div>
 
-  <button class="back" onclick="showPage('login')">
-    ← Retour à la connexion
-  </button>
+    <form id="loginForm">
+      <input id="loginEmail" type="email"
+        placeholder="Adresse e-mail" required>
 
-  <div class="card">
+      <input id="loginPassword" type="password"
+        placeholder="Mot de passe" required>
 
+      <button type="submit" id="loginButton">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="links">
+      <a id="goReset">Mot de passe oublié ?</a><br>
+      Pas encore de compte ? <a id="loginToSignup">Créer un compte</a><br>
+      <a id="loginToHome">Retour à l'accueil</a>
+    </div>
+  </section>
+
+  <!-- MOT DE PASSE OUBLIE -->
+  <section id="reset" class="page">
     <h2>Mot de passe oublié</h2>
+    <p class="subtitle">
+      Entre ton adresse e-mail pour recevoir un lien de réinitialisation.
+    </p>
+
+    <div id="resetMessage" class="message"></div>
 
     <form id="resetForm">
+      <input id="resetEmail" type="email"
+        placeholder="Ton adresse e-mail" required>
 
-      <label>Ton adresse e-mail</label>
-      <input id="resetEmail"
-        type="email"
-        placeholder="exemple@gmail.com"
-        required>
-
-      <button class="action primary" type="submit">
-        Recevoir un lien
+      <button type="submit" id="resetButton">
+        Envoyer le lien
       </button>
-
     </form>
 
-  </div>
+    <div class="links">
+      <a id="resetToLogin">Retour à la connexion</a>
+    </div>
+  </section>
 
-</section>
+  <!-- ESPACE UTILISATEUR -->
+  <section id="dashboard" class="page">
+    <h2>Bienvenue sur EZEN 👋</h2>
+    <p class="subtitle">Tu es maintenant connecté.</p>
 
-<div id="feedback" role="status" aria-live="polite"></div>
+    <div class="welcome-card">
+      <h3 id="userName">Mon compte</h3>
+      <p id="userEmail"></p>
+      <p>Ton aventure EZEN commence ici.</p>
+    </div>
+
+    <button class="secondary" id="logoutButton"
+      style="margin-top:25px;">
+      Se déconnecter
+    </button>
+  </section>
 
 </main>
 
 <footer>
-  © 2026 EZEN · Connectés autrement.
+  © 2026 EZEN - Connectés autrement.
 </footer>
 
 <script type="module">
-
-import { createClient }
-from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
 
 /* CONFIGURATION SUPABASE */
+const SUPABASE_URL =
+  "https://brwnqtirvaivluagktph.supabase.co";
 
-const SUPABASE_URL = https://brwnqtirvaivluagktph.supabase.co/rest/v1/
-const SUPABASE_KEY = :sb_publishable_wXTsVljIUd_Gn-
+const SUPABASE_KEY =
+  "sb_publishable_wXTsVljIUd_Gn-NdW9G1XQ_ATb3AzV";
 
 const supabase = createClient(
   SUPABASE_URL,
@@ -358,179 +321,243 @@ const supabase = createClient(
 );
 
 /* NAVIGATION */
+const pages = document.querySelectorAll(".page");
 
-window.showPage = function(page) {
-
-  ['home','login','register','reset'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-
-  document.getElementById(page).classList.remove('hidden');
-
-  document.getElementById('feedback').textContent = '';
-};
-
-/* MESSAGES */
-
-function message(text, success = false) {
-
-  const feedback = document.getElementById('feedback');
-
-  feedback.textContent = text;
-  feedback.style.color = success ? '#55d6a0' : '#ff9292';
+function showPage(pageName) {
+  pages.forEach(page => page.classList.remove("active"));
+  document.getElementById(pageName).classList.add("active");
+  window.scrollTo(0, 0);
 }
 
-function setLoading(form, loading) {
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = loading;
-  button.textContent = loading ? 'Veuillez patienter...' :
-    form.id === 'registerForm' ? 'Créer mon compte' :
-    form.id === 'loginForm' ? 'Se connecter' :
-    'Recevoir un lien';
+document.getElementById("goSignup").onclick =
+  () => showPage("signup");
+
+document.getElementById("goLogin").onclick =
+  () => showPage("login");
+
+document.getElementById("signupToLogin").onclick =
+  () => showPage("login");
+
+document.getElementById("signupToHome").onclick =
+  () => showPage("home");
+
+document.getElementById("loginToSignup").onclick =
+  () => showPage("signup");
+
+document.getElementById("loginToHome").onclick =
+  () => showPage("home");
+
+document.getElementById("goReset").onclick =
+  () => showPage("reset");
+
+document.getElementById("resetToLogin").onclick =
+  () => showPage("login");
+
+/* MESSAGES */
+function showMessage(id, message) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.classList.add("show");
+}
+
+function clearMessage(id) {
+  const element = document.getElementById(id);
+  element.textContent = "";
+  element.classList.remove("show");
 }
 
 /* INSCRIPTION */
-
-const registerForm = document.getElementById('registerForm');
-
-registerForm.addEventListener('submit', async (event) => {
-
+document.getElementById("signupForm")
+.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const username = document.getElementById('username').value.trim();
-  const email = document.getElementById('registerEmail').value.trim();
-  const password = document.getElementById('registerPassword').value;
-  const confirmation = document.getElementById('confirmPassword').value;
+  clearMessage("signupMessage");
 
-  if (username.length < 3) {
-    return message('Ton pseudo doit contenir au moins 3 caractères.');
+  const username =
+    document.getElementById("signupUsername").value.trim();
+
+  const email =
+    document.getElementById("signupEmail").value.trim();
+
+  const password =
+    document.getElementById("signupPassword").value;
+
+  const confirm =
+    document.getElementById("signupConfirm").value;
+
+  const button = document.getElementById("signupButton");
+
+  if (password !== confirm) {
+    showMessage("signupMessage",
+      "Les deux mots de passe ne correspondent pas.");
+    return;
   }
 
-  if (password.length < 8) {
-    return message('Le mot de passe doit contenir au moins 8 caractères.');
+  if (password.length < 6) {
+    showMessage("signupMessage",
+      "Le mot de passe doit contenir au moins 6 caractères.");
+    return;
   }
 
-  if (password !== confirmation) {
-    return message('Les deux mots de passe ne correspondent pas.');
-  }
-
-  setLoading(registerForm, true);
+  button.disabled = true;
+  button.textContent = "Création en cours...";
 
   try {
-
     const { data, error } = await supabase.auth.signUp({
-
       email,
       password,
-
       options: {
         data: {
           username: username
-        }
+        },
+        emailRedirectTo: window.location.origin
       }
-
     });
 
     if (error) throw error;
 
     if (data.session) {
-      message('Bienvenue sur EZEN ! Ton compte est créé.', true);
+      showDashboard(data.user);
     } else {
-      message(
-        'Compte créé ! Consulte ta boîte mail pour confirmer ton adresse avant de te connecter.',
-        true
-      );
+      showMessage("signupMessage",
+        "Ton compte a été créé ! Vérifie ta boîte e-mail pour confirmer ton inscription avant de te connecter.");
     }
 
-    registerForm.reset();
-
   } catch (error) {
-
-    message('Erreur : ' + error.message);
-
+    showMessage("signupMessage",
+      "Erreur : " + error.message);
   } finally {
-
-    setLoading(registerForm, false);
-
+    button.disabled = false;
+    button.textContent = "Créer mon compte";
   }
-
 });
 
 /* CONNEXION */
-
-const loginForm = document.getElementById('loginForm');
-
-loginForm.addEventListener('submit', async (event) => {
-
+document.getElementById("loginForm")
+.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
+  clearMessage("loginMessage");
 
-  setLoading(loginForm, true);
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  const button = document.getElementById("loginButton");
+
+  button.disabled = true;
+  button.textContent = "Connexion...";
 
   try {
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
     if (error) throw error;
 
-    message('Connexion réussie ! Bienvenue ' +
-      (data.user.user_metadata.username || '') + '.', true);
-
-    // La page d'accueil sera remplacée par le véritable espace membre
-    // lors de la prochaine étape du développement.
+    showDashboard(data.user);
 
   } catch (error) {
-
-    message('Connexion impossible : ' + error.message);
-
+    showMessage("loginMessage",
+      "Connexion impossible : " + error.message);
   } finally {
-
-    setLoading(loginForm, false);
-
+    button.disabled = false;
+    button.textContent = "Se connecter";
   }
-
 });
 
 /* MOT DE PASSE OUBLIE */
-
-const resetForm = document.getElementById('resetForm');
-
-resetForm.addEventListener('submit', async (event) => {
-
+document.getElementById("resetForm")
+.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = document.getElementById('resetEmail').value.trim();
+  clearMessage("resetMessage");
 
-  setLoading(resetForm, true);
+  const email =
+    document.getElementById("resetEmail").value.trim();
+
+  const button = document.getElementById("resetButton");
+
+  button.disabled = true;
+  button.textContent = "Envoi...";
 
   try {
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin
-    });
+    const { error } =
+      await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
 
     if (error) throw error;
 
-    message('Si cette adresse est enregistrée, un lien de réinitialisation sera envoyé.', true);
+    showMessage("resetMessage",
+      "Si cette adresse est associée à un compte, tu recevras un e-mail avec les instructions.");
 
   } catch (error) {
-
-    message('Erreur : ' + error.message);
-
+    showMessage("resetMessage",
+      "Erreur : " + error.message);
   } finally {
-
-    setLoading(resetForm, false);
-
+    button.disabled = false;
+    button.textContent = "Envoyer le lien";
   }
-
 });
 
-</script>
+/* ESPACE UTILISATEUR */
+function showDashboard(user) {
+  if (!user) return;
 
+  const username =
+    user.user_metadata?.username || "Membre EZEN";
+
+  document.getElementById("userName").textContent =
+    "Bienvenue, " + username;
+
+  document.getElementById("userEmail").textContent =
+    user.email || "";
+
+  showPage("dashboard");
+}
+
+/* VERIFICATION DE SESSION */
+async function checkSession() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session) {
+    showDashboard(data.session.user);
+  }
+}
+
+/* SUIVI DE CONNEXION */
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" && session) {
+    showDashboard(session.user);
+  }
+});
+
+/* DECONNEXION */
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  showPage("home");
+});
+
+/* DEMARRAGE */
+checkSession();
+
+</script>
 </body>
 </html>
