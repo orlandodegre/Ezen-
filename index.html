@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="fr">.
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,7 +33,6 @@ header {
   font-size: 35px;
   font-weight: 900;
   letter-spacing: 7px;
-  color: white;
 }
 
 .slogan {
@@ -81,7 +80,7 @@ button {
 .action {
   width: 100%;
   padding: 16px;
-  margin-bottom: 13px;
+  margin: 13px 0 0;
   border-radius: 12px;
   border: none;
   font-size: 15px;
@@ -143,15 +142,33 @@ input:focus {
   font-size: 13px;
 }
 
+.link {
+  display: block;
+  color: #a99aff;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 18px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  width: 100%;
+}
+
 #feedback {
   color: #b9adff;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
-  margin-top: 12px;
+  line-height: 1.6;
+  margin-top: 15px;
 }
 
 .hidden {
   display: none !important;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 footer {
@@ -160,7 +177,6 @@ footer {
   color: #777d98;
   font-size: 11px;
 }
-
 </style>
 </head>
 
@@ -173,105 +189,152 @@ footer {
 
 <main>
 
-  <!-- PAGE D'ACCUEIL -->
+<section id="home">
 
-  <section id="home">
+  <div class="icon">💬</div>
 
-    <div class="icon">💬</div>
+  <h1>Bienvenue sur EZEN</h1>
 
-    <h1>Bienvenue sur EZEN</h1>
+  <p class="description">
+    Un espace pour échanger, partager
+    et rester connecté avec ceux qui comptent.
+  </p>
 
-    <p class="description">
-      Un espace pour échanger, partager
-      et rester connecté avec ceux qui comptent.
-    </p>
+  <button class="action primary"
+    onclick="showPage('login')">
+    Se connecter
+  </button>
 
-    <button class="action primary"
-      onclick="showPage('login')">
-      Se connecter
-    </button>
+  <button class="action secondary"
+    onclick="showPage('register')">
+    Créer un compte
+  </button>
 
-    <button class="action secondary"
-      onclick="showPage('register')">
-      Créer un compte
-    </button>
+</section>
 
-  </section>
+<section id="login" class="hidden">
 
-  <!-- CONNEXION -->
+  <button class="back" onclick="showPage('home')">
+    ← Retour à l'accueil
+  </button>
 
-  <section id="login" class="hidden">
+  <div class="card">
 
-    <button class="back" onclick="showPage('home')">
-      ← Retour à l'accueil
-    </button>
+    <h2>Connexion</h2>
 
-    <div class="card">
+    <form id="loginForm">
 
-      <h2>Connexion</h2>
+      <label>Adresse e-mail</label>
+      <input id="loginEmail"
+        type="email"
+        placeholder="exemple@gmail.com"
+        autocomplete="email"
+        required>
 
-      <form onsubmit="demo(event,'Connexion')">
+      <label>Mot de passe</label>
+      <input id="loginPassword"
+        type="password"
+        placeholder="Ton mot de passe"
+        autocomplete="current-password"
+        required>
 
-        <label>Numéro de téléphone</label>
-        <input type="tel"
-          placeholder="+225 07 XX XX XX XX"
-          required>
+      <button class="action primary" type="submit">
+        Se connecter
+      </button>
 
-        <label>Mot de passe</label>
-        <input type="password"
-          placeholder="Ton mot de passe"
-          required>
+      <button class="link" type="button"
+        onclick="showPage('reset')">
+        Mot de passe oublié ?
+      </button>
 
-        <button class="action primary" type="submit">
-          Se connecter
-        </button>
+    </form>
 
-      </form>
+  </div>
 
-    </div>
+</section>
 
-  </section>
+<section id="register" class="hidden">
 
-  <!-- INSCRIPTION -->
+  <button class="back" onclick="showPage('home')">
+    ← Retour à l'accueil
+  </button>
 
-  <section id="register" class="hidden">
+  <div class="card">
 
-    <button class="back" onclick="showPage('home')">
-      ← Retour à l'accueil
-    </button>
+    <h2>Créer un compte</h2>
 
-    <div class="card">
+    <form id="registerForm">
 
-      <h2>Créer un compte</h2>
+      <label>Nom d'utilisateur</label>
+      <input id="username"
+        type="text"
+        placeholder="Choisis ton pseudo"
+        maxlength="30"
+        autocomplete="nickname"
+        required>
 
-      <form onsubmit="demo(event,'Inscription')">
+      <label>Adresse e-mail</label>
+      <input id="registerEmail"
+        type="email"
+        placeholder="exemple@gmail.com"
+        autocomplete="email"
+        required>
 
-        <label>Numéro de téléphone</label>
-        <input type="tel"
-          placeholder="+225 07 XX XX XX XX"
-          required>
+      <label>Mot de passe</label>
+      <input id="registerPassword"
+        type="password"
+        placeholder="Minimum 8 caractères"
+        minlength="8"
+        autocomplete="new-password"
+        required>
 
-        <label>Nom d'utilisateur</label>
-        <input type="text"
-          placeholder="Choisis ton pseudo"
-          required>
+      <label>Confirmer le mot de passe</label>
+      <input id="confirmPassword"
+        type="password"
+        placeholder="Répète ton mot de passe"
+        minlength="8"
+        autocomplete="new-password"
+        required>
 
-        <label>Mot de passe</label>
-        <input type="password"
-          placeholder="Choisis un mot de passe"
-          required>
+      <button class="action primary" type="submit">
+        Créer mon compte
+      </button>
 
-        <button class="action primary" type="submit">
-          Créer mon compte
-        </button>
+    </form>
 
-      </form>
+  </div>
 
-    </div>
+</section>
 
-  </section>
+<section id="reset" class="hidden">
 
-  <div id="feedback"></div>
+  <button class="back" onclick="showPage('login')">
+    ← Retour à la connexion
+  </button>
+
+  <div class="card">
+
+    <h2>Mot de passe oublié</h2>
+
+    <form id="resetForm">
+
+      <label>Ton adresse e-mail</label>
+      <input id="resetEmail"
+        type="email"
+        placeholder="exemple@gmail.com"
+        required>
+
+      <button class="action primary" type="submit">
+        Recevoir un lien
+      </button>
+
+    </form>
+
+  </div>
+
+</section>
+
+<div id="feedback" role="status" aria-live="polite"></div>
 
 </main>
 
@@ -279,27 +342,193 @@ footer {
   © 2026 EZEN · Connectés autrement.
 </footer>
 
-<script>
+<script type="module">
 
-function showPage(page) {
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2';
 
-  document.getElementById('home').classList.add('hidden');
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('register').classList.add('hidden');
+/* CONFIGURATION SUPABASE */
+
+const SUPABASE_URL = https://brwnqtirvaivluagktph.supabase.co/rest/v1/
+const SUPABASE_KEY = :sb_publishable_wXTsVljIUd_Gn-
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* NAVIGATION */
+
+window.showPage = function(page) {
+
+  ['home','login','register','reset'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
 
   document.getElementById(page).classList.remove('hidden');
 
   document.getElementById('feedback').textContent = '';
+};
+
+/* MESSAGES */
+
+function message(text, success = false) {
+
+  const feedback = document.getElementById('feedback');
+
+  feedback.textContent = text;
+  feedback.style.color = success ? '#55d6a0' : '#ff9292';
 }
 
-function demo(event,type) {
+function setLoading(form, loading) {
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = loading;
+  button.textContent = loading ? 'Veuillez patienter...' :
+    form.id === 'registerForm' ? 'Créer mon compte' :
+    form.id === 'loginForm' ? 'Se connecter' :
+    'Recevoir un lien';
+}
+
+/* INSCRIPTION */
+
+const registerForm = document.getElementById('registerForm');
+
+registerForm.addEventListener('submit', async (event) => {
 
   event.preventDefault();
 
-  document.getElementById('feedback').textContent =
-    type + ' : connexion à Supabase à configurer.';
+  const username = document.getElementById('username').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const password = document.getElementById('registerPassword').value;
+  const confirmation = document.getElementById('confirmPassword').value;
 
-}
+  if (username.length < 3) {
+    return message('Ton pseudo doit contenir au moins 3 caractères.');
+  }
+
+  if (password.length < 8) {
+    return message('Le mot de passe doit contenir au moins 8 caractères.');
+  }
+
+  if (password !== confirmation) {
+    return message('Les deux mots de passe ne correspondent pas.');
+  }
+
+  setLoading(registerForm, true);
+
+  try {
+
+    const { data, error } = await supabase.auth.signUp({
+
+      email,
+      password,
+
+      options: {
+        data: {
+          username: username
+        }
+      }
+
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      message('Bienvenue sur EZEN ! Ton compte est créé.', true);
+    } else {
+      message(
+        'Compte créé ! Consulte ta boîte mail pour confirmer ton adresse avant de te connecter.',
+        true
+      );
+    }
+
+    registerForm.reset();
+
+  } catch (error) {
+
+    message('Erreur : ' + error.message);
+
+  } finally {
+
+    setLoading(registerForm, false);
+
+  }
+
+});
+
+/* CONNEXION */
+
+const loginForm = document.getElementById('loginForm');
+
+loginForm.addEventListener('submit', async (event) => {
+
+  event.preventDefault();
+
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  setLoading(loginForm, true);
+
+  try {
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    message('Connexion réussie ! Bienvenue ' +
+      (data.user.user_metadata.username || '') + '.', true);
+
+    // La page d'accueil sera remplacée par le véritable espace membre
+    // lors de la prochaine étape du développement.
+
+  } catch (error) {
+
+    message('Connexion impossible : ' + error.message);
+
+  } finally {
+
+    setLoading(loginForm, false);
+
+  }
+
+});
+
+/* MOT DE PASSE OUBLIE */
+
+const resetForm = document.getElementById('resetForm');
+
+resetForm.addEventListener('submit', async (event) => {
+
+  event.preventDefault();
+
+  const email = document.getElementById('resetEmail').value.trim();
+
+  setLoading(resetForm, true);
+
+  try {
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    message('Si cette adresse est enregistrée, un lien de réinitialisation sera envoyé.', true);
+
+  } catch (error) {
+
+    message('Erreur : ' + error.message);
+
+  } finally {
+
+    setLoading(resetForm, false);
+
+  }
+
+});
 
 </script>
 
