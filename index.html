@@ -248,6 +248,27 @@ nav button.round { background: #6c3bff; color: white; font-size: 28px; }
 #chatForm input { border-radius: 26px; }
 #chatForm button.round { width: 50px; height: 50px; padding: 0; align-self: center; }
 #chatMessage { margin-bottom: 8px; }
+/* BARRE DU BAS ET BARRE D'ÉCRITURE */
+nav { background: linear-gradient(#1b1640, #0e0b24); border-top: 1px solid #2b2458; align-items: flex-end; }
+nav button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px;
+  font-weight: normal; color: #a9a0e0; border-radius: 0; border-bottom: 3px solid transparent; position: relative; }
+nav button.on { color: #9b7bff; border-bottom-color: #7c4dff; }
+nav button.plus { min-width: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 0;
+  justify-content: center; align-self: center; background: #6c3bff; color: white; box-shadow: 0 0 18px #6c3bff88; }
+nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px; width: 10px; height: 10px;
+  border-radius: 50%; background: #ff3040; }
+#chat.active { background: radial-gradient(90% 22% at 0 100%, #25135e 0, transparent 70%),
+  radial-gradient(90% 20% at 100% 92%, #1d1050 0, transparent 70%), #07061a; }
+#chatForm { align-items: center; gap: 10px; }
+.composer { flex: 1; min-width: 0; display: flex; align-items: center; background: #15122e;
+  border: 1px solid #2b2650; border-radius: 30px; padding: 4px 6px; }
+#chatForm .composer input { flex: 1; min-width: 0; margin: 0; background: none; border: 0; padding: 12px 8px; }
+#chatForm button { flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: none; color: #8f6bff; }
+#chatForm #sendButton { width: 54px; height: 54px; background: #7446ff; color: white; }
+#emojiPanel { display: grid; grid-template-columns: repeat(10, 1fr); margin-bottom: 8px; }
+#emojiPanel[hidden] { display: none; }
+#emojiPanel button { background: none; padding: 6px 0; margin: 0; font-size: 22px; }
 </style>
 </head>
 
@@ -420,19 +441,23 @@ nav button.round { background: #6c3bff; color: white; font-size: 28px; }
     </div>
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
+    <div id="emojiPanel" hidden></div>
     <form id="chatForm">
-      <button type="button" class="round secondary" id="chatPhoto" aria-label="Envoyer une photo">📷</button>
-      <input id="chatFile" type="file" accept="image/*" hidden>
-      <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
-      <button type="submit" class="round" aria-label="Envoyer">➤</button>
+      <div class="composer">
+        <button type="button" id="chatPhoto" aria-label="Envoyer une photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
+        <input id="chatFile" type="file" accept="image/*" hidden>
+        <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
+        <button type="button" id="emojiButton" aria-label="Emojis"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+      </div>
+      <button type="submit" id="sendButton" aria-label="Envoyer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8z M6 12h7" /></svg></button>
     </form>
   </section>
 
   <nav id="nav">
-    <button data-go="members"><b>💬</b>Discussions</button>
-    <button class="round" data-go="invites" aria-label="Ajouter">＋</button>
-    <button data-go="invites"><b>🔔</b><span id="notifLabel">Notifications</span></button>
-    <button data-go="profile"><b>👤</b>Profil</button>
+    <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
+    <button class="plus" data-go="invites" aria-label="Ajouter un contact"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-go="invites" id="notifButton"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
+    <button data-go="profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg><span>Profil</span></button>
   </nav>
 
 </main>
@@ -447,6 +472,9 @@ function showPage(name) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById(name).classList.add("active");
   window.scrollTo(0, 0);
+  const tab = name === "invites" ? "notifButton" : null;
+  document.querySelectorAll("#nav button:not(.plus)").forEach(b =>
+    b.classList.toggle("on", tab ? b.id === tab : b.dataset.go === name && !b.id));
   const inApp = ["members", "invites", "profile", "chat"].includes(name);
   document.body.classList.toggle("app", inApp);
   document.getElementById("nav")?.classList.toggle("show", inApp && name !== "chat");
@@ -713,7 +741,7 @@ Object.entries(links).forEach(([id, page]) => {
     });
     $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
     $("inviteList").replaceChildren(...invites);
-    $("notifLabel").textContent = received ? `Notifications (${received})` : "Notifications";
+    $("notifButton").classList.toggle("alert", received > 0);
     if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche ＋ pour inviter un ami.");
     else clearMessage("membersMessage");
     filterList();
@@ -842,11 +870,25 @@ Object.entries(links).forEach(([id, page]) => {
     clearMessage("chatMessage");
     $("chatList").replaceChildren();
     $("chatForm").reset();
+    $("emojiPanel").hidden = true;
     $("chatName").textContent = member.username;
     showStatus();
     showPage("chat");
     loadChat();
   }
+
+  // Emojis
+  ["😀","😂","🥰","😍","😘","😁","😅","😎","🤔","😢","😭","😡","👍","👏","🙏","💪","🔥","❤️","💜","🎉"]
+    .forEach(emoji => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = emoji;
+      button.onclick = () => {
+        if ($("chatInput").value.length + emoji.length <= 1000) $("chatInput").value += emoji;
+      };
+      $("emojiPanel").append(button);
+    });
+  $("emojiButton").onclick = () => { $("emojiPanel").hidden = !$("emojiPanel").hidden; };
 
   $("chatPhoto").onclick = () => $("chatFile").click();
   $("chatFile").onchange = async () => {
@@ -916,7 +958,7 @@ Object.entries(links).forEach(([id, page]) => {
         showMessage(messageId, "Erreur : " + error.message);
       } finally {
         button.disabled = false;
-        button.textContent = label;
+        if (busyText) button.textContent = label;
       }
     });
   }
