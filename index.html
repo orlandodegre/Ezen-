@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101321">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07061a">
 <title>EZEN - Connectés autrement</title>
 
 <style>
@@ -15,7 +15,7 @@
 }
 
 body {
-  background: #101321;
+  background: #07061a;
   color: white;
   min-height: 100vh;
 }
@@ -190,6 +190,64 @@ input { font-size: 16px; }
 #chatForm { display: flex; gap: 8px; }
 #chatForm input { flex: 1; min-width: 0; margin: 0; }
 #chatForm button { width: auto; margin: 0; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; flex: none;
+  background: #806cff; display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; font-weight: bold; color: white; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.big { width: 96px; height: 96px; font-size: 36px; display: flex; margin: 0 auto 14px; }
+.member { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+  margin-bottom: 10px; cursor: pointer; }
+.member .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.member button { width: auto; margin: 0; padding: 10px 12px; }
+.codebox { text-align: center; margin-bottom: 18px; }
+.codebox strong { display: block; font-size: 26px; letter-spacing: 3px; margin: 8px 0 12px;
+  user-select: all; }
+/* DESIGN EZEN */
+body { background: radial-gradient(120% 45% at 100% 0, #24125c 0, transparent 70%), #07061a; }
+body.app header, body.app footer { display: none; }
+body.app main { margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px 110px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.top .logo { font-size: 36px; }
+.top small { color: #a9a4cc; }
+.round { width: 46px; height: 46px; border-radius: 50%; padding: 0; margin: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+#search { border-radius: 24px; }
+.member { background: #131128; border: 1px solid #211d42; border-radius: 18px; }
+.member .avatar { width: 58px; height: 58px; }
+.member small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member .info { font-weight: bold; }
+.meta { text-align: right; font-size: 12px; color: #a9a4cc; }
+.badge { display: inline-block; min-width: 24px; padding: 4px 7px; margin-top: 6px; border-radius: 12px;
+  background: #6c3bff; color: white; font-weight: bold; text-align: center; }
+.dot { position: relative; flex: none; }
+.dot.on::after { content: ""; position: absolute; right: 0; bottom: 0; width: 13px; height: 13px;
+  border-radius: 50%; background: #2ee62e; border: 2px solid #07061a; }
+nav { display: none; position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: auto;
+  background: #141130; border-radius: 24px 24px 0 0; justify-content: space-around; align-items: center;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+nav.show { display: flex; }
+nav button { background: none; width: auto; margin: 0; padding: 6px; font-size: 11px; color: #bdb4ff; }
+nav button b { display: block; font-size: 22px; }
+nav button.round { background: #6c3bff; color: white; font-size: 28px; }
+#chat.active { display: flex; flex-direction: column; position: fixed; inset: 0; max-width: 480px;
+  margin: auto; background: #07061a; height: 100dvh;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+.chathead { display: flex; align-items: center; gap: 12px; }
+.chathead > a { font-size: 34px; }
+.chathead .who { flex: 1; min-width: 0; }
+.chathead h2 { font-size: 20px; margin: 0; }
+.chathead small { color: #a9a4cc; }
+#chatList { flex: 1; height: auto; min-height: 0; }
+.day { align-self: center; font-size: 13px; color: #d5ceff; border: 1px solid #262046;
+  border-radius: 20px; padding: 6px 16px; }
+.bubble { background: #17142e; border-radius: 20px 20px 20px 4px; }
+.bubble.mine { background: #5b22e0; border-radius: 20px 20px 4px 20px; }
+.bubble time { font-size: 11px; color: #b9b0e8; margin-left: 10px; white-space: nowrap; }
+.bubble img { display: block; width: 220px; max-width: 100%; min-height: 120px; border-radius: 12px;
+  object-fit: cover; margin-bottom: 4px; }
+#chatForm input { border-radius: 26px; }
+#chatForm button.round { width: 50px; height: 50px; padding: 0; align-self: center; }
+#chatMessage { margin-bottom: 8px; }
 </style>
 </head>
 
@@ -296,26 +354,6 @@ input { font-size: 16px; }
     </div>
   </section>
 
-  <!-- ESPACE UTILISATEUR -->
-  <section id="dashboard" class="page">
-    <h2>Bienvenue sur EZEN 👋</h2>
-    <p class="subtitle">Tu es maintenant connecté.</p>
-
-    <div class="welcome-card">
-      <h3 id="userName">Mon compte</h3>
-      <p id="userEmail"></p>
-      <p>Ton aventure EZEN commence ici.</p>
-    </div>
-
-    <button id="openMembers" style="margin-top:25px;">💬 Discussions</button>
-    <button class="secondary" id="openProfile">👤 Mon profil</button>
-
-    <button class="secondary" id="logoutButton"
->
-      Se déconnecter
-    </button>
-  </section>
-
   <!-- NOUVEAU MOT DE PASSE -->
   <section id="newpassword" class="page">
     <h2>Nouveau mot de passe</h2>
@@ -333,34 +371,69 @@ input { font-size: 16px; }
     <h2>Mon profil</h2>
     <p class="subtitle">Les membres verront ton pseudo et ta bio.</p>
     <div id="profileMessage" class="message"></div>
+    <div id="profileAvatar" class="avatar big"></div>
+    <button type="button" class="secondary" id="photoButton">📷 Changer ma photo</button>
+    <input id="photoInput" type="file" accept="image/*" hidden>
     <form id="profileForm">
       <input id="profileUsername" type="text" placeholder="Ton pseudo" required maxlength="30">
       <textarea id="profileBio" rows="3" maxlength="160" placeholder="Ta bio"></textarea>
       <button type="submit">Enregistrer</button>
     </form>
-    <div class="links"><a class="back">Retour</a></div>
+    <button class="secondary" id="logoutButton">Se déconnecter</button>
   </section>
 
-  <!-- MEMBRES -->
+  <!-- DISCUSSIONS -->
   <section id="members" class="page">
-    <h2>Discussions</h2>
-    <p class="subtitle">Choisis un membre pour discuter.</p>
+    <div class="top">
+      <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
+      <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
+    </div>
+    <input id="search" type="search" placeholder="🔍 Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
-    <div class="links"><a class="back">Retour</a></div>
+  </section>
+
+  <!-- AJOUTER / NOTIFICATIONS -->
+  <section id="invites" class="page">
+    <h2>Invitations</h2>
+    <p class="subtitle">Ajoute un contact avec son code.</p>
+    <div class="codebox">Mon code
+      <strong id="myCode">…</strong>
+      <button type="button" class="secondary" id="copyCode">Copier mon code</button>
+    </div>
+    <form id="inviteForm">
+      <input id="inviteInput" type="text" placeholder="Code de ton ami" required
+        maxlength="12" autocapitalize="off" autocomplete="off">
+      <button type="submit">Envoyer une invitation</button>
+    </form>
+    <div id="invitesMessage" class="message"></div>
+    <div id="inviteList"></div>
   </section>
 
   <!-- DISCUSSION -->
   <section id="chat" class="page">
-    <a id="chatBack">← Discussions</a>
-    <h2 id="chatName" style="margin-top:12px;"></h2>
+    <div class="chathead">
+      <a id="chatBack" aria-label="Retour">‹</a>
+      <div id="chatDot" class="dot"><div id="chatAvatar" class="avatar"></div></div>
+      <div class="who"><h2 id="chatName"></h2><small id="chatStatus"></small></div>
+      <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
+    </div>
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
     <form id="chatForm">
-      <input id="chatInput" type="text" maxlength="1000" placeholder="Ton message" required autocomplete="off">
-      <button type="submit">Envoyer</button>
+      <button type="button" class="round secondary" id="chatPhoto" aria-label="Envoyer une photo">📷</button>
+      <input id="chatFile" type="file" accept="image/*" hidden>
+      <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
+      <button type="submit" class="round" aria-label="Envoyer">➤</button>
     </form>
   </section>
+
+  <nav id="nav">
+    <button data-go="members"><b>💬</b>Discussions</button>
+    <button class="round" data-go="invites" aria-label="Ajouter">＋</button>
+    <button data-go="invites"><b>🔔</b><span id="notifLabel">Notifications</span></button>
+    <button data-go="profile"><b>👤</b>Profil</button>
+  </nav>
 
 </main>
 
@@ -374,6 +447,9 @@ function showPage(name) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById(name).classList.add("active");
   window.scrollTo(0, 0);
+  const inApp = ["members", "invites", "profile", "chat"].includes(name);
+  document.body.classList.toggle("app", inApp);
+  document.getElementById("nav")?.classList.toggle("show", inApp && name !== "chat");
 }
 
 const links = {
@@ -423,74 +499,324 @@ Object.entries(links).forEach(([id, page]) => {
 
   let me = null;       // utilisateur connecté
   let friend = null;   // membre avec qui je discute
+  let linkId = null;   // lien avec ce contact
 
   function showDashboard(user) {
     if (!user) return;
     me = user;
     if (recovering) return showPage("newpassword");
-    $("userName").textContent =
-      "Bienvenue, " + (user.user_metadata?.username || "Membre EZEN");
-    $("userEmail").textContent = user.email || "";
-    showPage("dashboard");
-    loadMyName();
+    openMembers();
     listen();
+    ping();
   }
 
-  async function loadMyName() {
-    const { data } = await client.from("profiles")
-      .select("username").eq("id", me.id).maybeSingle();
-    if (data) $("userName").textContent = "Bienvenue, " + data.username;
+  // Présence : visible seulement par les contacts
+  const isOnline = (p) => p.last_seen && Date.now() - new Date(p.last_seen) < 70000;
+  async function ping() {
+    if (!me || document.hidden) return;
+    await client.from("profiles")
+      .update({ last_seen: new Date().toISOString() }).eq("id", me.id).select();
   }
+  setInterval(async () => {
+    if (!me || document.hidden) return;
+    await ping();
+    if (friend) {
+      const { data } = await client.from("profiles")
+        .select("last_seen").eq("id", friend.id).maybeSingle();
+      if (data && friend) { friend.last_seen = data.last_seen; showStatus(); }
+    } else if ($("members").classList.contains("active")) loadContacts();
+  }, 30000);
+
+  // PHOTOS
+  function setAvatar(box, person) {
+    box.replaceChildren();
+    if (!person.avatar_path) {
+      box.textContent = (person.username || "?").charAt(0).toUpperCase();
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = client.storage.from("avatars")
+      .getPublicUrl(person.avatar_path).data.publicUrl;
+    box.append(img);
+  }
+
+  // Réduit la photo (supprime aussi les données de localisation)
+  async function jpeg(file, max, square) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      let w = img.naturalWidth, h = img.naturalHeight, x = 0, y = 0;
+      if (square) {
+        const side = Math.min(w, h);
+        x = (w - side) / 2; y = (h - side) / 2; w = h = side;
+      }
+      const scale = Math.min(1, max / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      canvas.getContext("2d").drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+      return await new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.85));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  $("photoButton").onclick = () => $("photoInput").click();
+  $("photoInput").onchange = async () => {
+    const file = $("photoInput").files[0];
+    if (!file) return;
+    $("photoButton").disabled = true;
+    showMessage("profileMessage", "Envoi de la photo...");
+    try {
+      const blob = await jpeg(file, 320, true);
+      const bucket = client.storage.from("avatars");
+      const old = await client.from("profiles")
+        .select("avatar_path").eq("id", me.id).single();
+      const path = `${me.id}/${Date.now()}.jpg`;
+      const up = await bucket.upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const saved = await client.from("profiles")
+        .update({ avatar_path: path }).eq("id", me.id).select().single();
+      if (saved.error) throw saved.error;
+      if (old.data?.avatar_path) await bucket.remove([old.data.avatar_path]);
+      setAvatar($("profileAvatar"), saved.data);
+      showMessage("profileMessage", "Photo enregistrée ✅");
+    } catch (error) {
+      showMessage("profileMessage", "Erreur : " + error.message);
+    } finally {
+      $("photoButton").disabled = false;
+      $("photoInput").value = "";
+    }
+  };
 
   // PROFIL
-  $("openProfile").onclick = async () => {
+  async function openProfile() {
+    friend = null;
     clearMessage("profileMessage");
     $("profileForm").reset();
     showPage("profile");
     const { data, error } = await client.from("profiles")
-      .select("username, bio").eq("id", me.id).single();
+      .select("username, bio, avatar_path").eq("id", me.id).single();
     if (error) return showMessage("profileMessage", "Erreur : " + error.message);
     $("profileUsername").value = data.username;
     $("profileBio").value = data.bio;
-  };
-
-  // MEMBRES
-  async function openMembers() {
-    friend = null;
-    clearMessage("membersMessage");
-    $("memberList").replaceChildren();
-    showPage("members");
-    const { data, error } = await client.from("profiles")
-      .select("id, username, bio").neq("id", me.id).order("username").limit(100);
-    if (error) return showMessage("membersMessage", "Erreur : " + error.message);
-    if (!data.length) return showMessage("membersMessage",
-      "Aucun autre membre pour le moment.");
-    $("memberList").replaceChildren(...data.map((member) => {
-      const button = document.createElement("button");
-      button.className = "member";
-      button.textContent = member.username;
-      const bio = document.createElement("small");
-      bio.textContent = member.bio;
-      button.append(bio);
-      button.onclick = () => openChat(member);
-      return button;
-    }));
+    setAvatar($("profileAvatar"), data);
   }
 
-  // DISCUSSION
-  function addBubble(m) {
-    if (!friend || document.querySelector(`[data-id="${m.id}"]`)) return;
-    const other = m.sender_id === me.id ? m.recipient_id : m.sender_id;
-    if (other !== friend.id) return;
+  // CONTACTS ET INVITATIONS
+  const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const day = (d) => {
+    const date = new Date(d), now = new Date();
+    if (date.toDateString() === now.toDateString()) return "Aujourd'hui";
+    now.setDate(now.getDate() - 1);
+    if (date.toDateString() === now.toDateString()) return "Hier";
+    return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  };
+
+  function row(person, note, actions, onClick, meta) {
     const div = document.createElement("div");
-    div.className = "bubble" + (m.sender_id === me.id ? " mine" : "");
+    div.className = "member";
+    const dot = document.createElement("div");
+    dot.className = "dot" + (isOnline(person) ? " on" : "");
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    setAvatar(avatar, person);
+    dot.append(avatar);
+    const info = document.createElement("div");
+    info.className = "info";
+    info.textContent = person.username;
+    const small = document.createElement("small");
+    small.textContent = note;
+    info.append(small);
+    div.append(dot, info);
+    if (meta) {
+      const box = document.createElement("div");
+      box.className = "meta";
+      box.textContent = meta.time;
+      if (meta.unread) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = meta.unread;
+        box.append(document.createElement("br"), badge);
+      }
+      div.append(box);
+    }
+    actions.forEach(([label, run]) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = async () => {
+        button.disabled = true;
+        const { error } = await run();
+        if (error) showMessage("invitesMessage", "Erreur : " + error.message);
+        loadContacts();
+      };
+      div.append(button);
+    });
+    if (onClick) div.onclick = onClick;
+    return div;
+  }
+
+  function filterList() {
+    const text = $("search").value.trim().toLowerCase();
+    [...$("memberList").children].forEach(el => {
+      el.style.display = el.dataset.name.includes(text) ? "" : "none";
+    });
+  }
+  $("search").oninput = filterList;
+
+  let loading = 0;
+  async function loadContacts() {
+    const turn = ++loading;
+    const [links, people, code, msgs] = await Promise.all([
+      client.from("friendships").select("*"),
+      client.from("profiles").select("id, username, bio, avatar_path, last_seen").neq("id", me.id),
+      client.from("invite_codes").select("code").eq("user_id", me.id).single(),
+      client.from("messages").select("*").order("id", { ascending: false }).limit(500)
+    ]);
+    if (turn !== loading) return;
+    const error = links.error || people.error || code.error || msgs.error;
+    if (error) return showMessage("membersMessage", "Erreur : " + error.message);
+    $("myCode").textContent = code.data.code;
+    const byId = new Map(people.data.map(p => [p.id, p]));
+    const remove = (id) => () => client.from("friendships").delete().eq("id", id);
+    const chats = [], invites = [];
+    let received = 0;
+    links.data.forEach((link) => {
+      const mine = link.requester_id === me.id;
+      const person = byId.get(mine ? link.addressee_id : link.requester_id);
+      if (!person) return;
+      if (link.status === "accepted") {
+        const all = msgs.data.filter(m => m.sender_id === person.id || m.recipient_id === person.id);
+        const last = all[0];
+        const unread = all.filter(m => m.sender_id === person.id && !m.read_at).length;
+        const meta = last && {
+          time: day(last.created_at) === "Aujourd'hui" ? hour(last.created_at) : day(last.created_at),
+          unread
+        };
+        const el = row(person, last ? last.content : "Dis bonjour 👋", [],
+          () => openChat(person, link.id), meta);
+        el.dataset.name = person.username.toLowerCase();
+        chats.push([last ? last.id : 0, el]);
+      } else if (mine) {
+        invites.push(row(person, "Invitation envoyée", [["Annuler", remove(link.id)]]));
+      } else {
+        received++;
+        invites.push(row(person, "T'invite à discuter", [
+          ["✅", () => client.from("friendships")
+            .update({ status: "accepted" }).eq("id", link.id)],
+          ["✖️", remove(link.id)]
+        ]));
+      }
+    });
+    $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
+    $("inviteList").replaceChildren(...invites);
+    $("notifLabel").textContent = received ? `Notifications (${received})` : "Notifications";
+    if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche ＋ pour inviter un ami.");
+    else clearMessage("membersMessage");
+    filterList();
+  }
+
+  function openMembers() {
+    friend = null;
+    showPage("members");
+    loadContacts();
+  }
+
+  function openInvites() {
+    friend = null;
+    clearMessage("invitesMessage");
+    $("inviteForm").reset();
+    showPage("invites");
+    loadContacts();
+  }
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.onclick = () => ({ members: openMembers, invites: openInvites, profile: openProfile })
+      [button.dataset.go]();
+  });
+  $("addButton").onclick = openInvites;
+
+  $("copyCode").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("myCode").textContent);
+      showMessage("invitesMessage", "Code copié ✅");
+    } catch {
+      showMessage("invitesMessage", "Appuie longtemps sur le code pour le copier.");
+    }
+  };
+
+  $("removeContact").onclick = async () => {
+    if (!confirm("Retirer ce contact ?")) return;
+    const { error } = await client.from("friendships").delete().eq("id", linkId);
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    openMembers();
+  };
+
+  // DISCUSSION
+  const signed = new Map();   // liens temporaires des photos
+
+  async function showImage(img, path) {
+    let url = signed.get(path);
+    if (!url) {
+      const { data, error } = await client.storage.from("chat").createSignedUrl(path, 3600);
+      if (error) { img.alt = "Photo indisponible"; return; }
+      url = data.signedUrl;
+      signed.set(path, url);
+    }
+    img.src = url;
+  }
+
+  const toBottom = () => { $("chatList").scrollTop = $("chatList").scrollHeight; };
+
+  function addBubble(m) {
+    if (!friend) return;
+    const mine = m.sender_id === me.id;
+    if ((mine ? m.recipient_id : m.sender_id) !== friend.id) return;
+    const list = $("chatList");
+    let div = list.querySelector(`[data-id="${m.id}"]`);
+    if (div) {   // déjà affiché : mettre à jour les coches
+      if (mine && m.read_at) div.querySelector("time").textContent = hour(m.created_at) + " ✓✓";
+      return;
+    }
+    div = document.createElement("div");
+    div.className = "bubble" + (mine ? " mine" : "");
     div.dataset.id = m.id;
-    div.textContent = m.content;
-    // garder l'ordre des messages
-    const after = [...$("chatList").children]
-      .find(el => Number(el.dataset.id) > m.id);
-    $("chatList").insertBefore(div, after || null);
-    $("chatList").scrollTop = $("chatList").scrollHeight;
+    div.dataset.day = day(m.created_at);
+    if (m.image_path) {
+      const img = document.createElement("img");
+      img.alt = "Photo";
+      img.onload = toBottom;
+      img.onclick = () => window.open(img.src, "_blank");
+      showImage(img, m.image_path);
+      div.append(img);
+    } else {
+      div.append(m.content);
+    }
+    const time = document.createElement("time");
+    time.textContent = hour(m.created_at) + (mine ? (m.read_at ? " ✓✓" : " ✓") : "");
+    div.append(time);
+    const after = [...list.querySelectorAll(".bubble")].find(el => Number(el.dataset.id) > m.id);
+    list.insertBefore(div, after || null);
+    // séparateurs de date
+    list.querySelectorAll(".day").forEach(el => el.remove());
+    let previous = "";
+    list.querySelectorAll(".bubble").forEach(el => {
+      if (el.dataset.day !== previous) {
+        previous = el.dataset.day;
+        const label = document.createElement("span");
+        label.className = "day";
+        label.textContent = previous;
+        list.insertBefore(label, el);
+      }
+    });
+    toBottom();
+  }
+
+  async function markRead() {
+    if (friend && !document.hidden) await client.rpc("mark_read", { other: friend.id });
   }
 
   async function loadChat() {
@@ -500,46 +826,90 @@ Object.entries(links).forEach(([id, page]) => {
       .order("id", { ascending: false }).limit(100);
     if (error) return showMessage("chatMessage", "Erreur : " + error.message);
     data.reverse().forEach(addBubble);
+    markRead();
   }
 
-  function openChat(member) {
+  function showStatus() {
+    const on = isOnline(friend);
+    $("chatStatus").textContent = on ? "En ligne" : "Hors ligne";
+    $("chatDot").classList.toggle("on", !!on);
+  }
+
+  function openChat(member, id) {
     friend = member;
+    linkId = id;
+    setAvatar($("chatAvatar"), member);
     clearMessage("chatMessage");
     $("chatList").replaceChildren();
     $("chatForm").reset();
     $("chatName").textContent = member.username;
+    showStatus();
     showPage("chat");
     loadChat();
   }
 
+  $("chatPhoto").onclick = () => $("chatFile").click();
+  $("chatFile").onchange = async () => {
+    const file = $("chatFile").files[0];
+    const to = friend;
+    if (!file || !to) return;
+    $("chatPhoto").disabled = true;
+    showMessage("chatMessage", "Envoi de la photo...");
+    try {
+      const blob = await jpeg(file, 1280);
+      const path = `${me.id}/${to.id}/${Date.now()}.jpg`;
+      const up = await client.storage.from("chat").upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { data, error } = await client.from("messages")
+        .insert({ recipient_id: to.id, content: "📷 Photo", image_path: path }).select().single();
+      if (error) throw error;
+      clearMessage("chatMessage");
+      addBubble(data);
+    } catch (error) {
+      showMessage("chatMessage", "Erreur : " + error.message);
+    } finally {
+      $("chatPhoto").disabled = false;
+      $("chatFile").value = "";
+    }
+  };
+
   let channel = null;
   function listen() {
     if (channel) return;
-    channel = client.channel("messages")
-      .on("postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
-        (payload) => addBubble(payload.new))
+    const changed = () => {
+      if ($("members").classList.contains("active") ||
+          $("invites").classList.contains("active")) loadContacts();
+    };
+    channel = client.channel("ezen")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
+        const m = payload.new;
+        if (!m?.id) return;
+        addBubble(m);
+        if (friend && m.sender_id === friend.id && !m.read_at) markRead();
+        changed();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, changed)
       .subscribe();
   }
 
-  // Au retour sur la page, récupérer les messages manqués
+  // Au retour sur la page, récupérer ce qui manque
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && friend) loadChat();
+    if (document.hidden || !me) return;
+    ping();
+    if (friend) loadChat();
+    else if ($("members").classList.contains("active")) loadContacts();
   });
 
-  $("openMembers").onclick = openMembers;
   $("chatBack").onclick = openMembers;
-  document.querySelectorAll(".back").forEach(a =>
-    a.onclick = () => showPage("dashboard"));
 
   function handleForm(formId, messageId, busyText, action) {
     $(formId).addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage(messageId);
-      const button = $(formId).querySelector("button");
+      const button = $(formId).querySelector('button[type="submit"]');
       const label = button.textContent;
       button.disabled = true;
-      button.textContent = busyText;
+      if (busyText) button.textContent = busyText;
       try {
         await action();
       } catch (error) {
@@ -608,10 +978,9 @@ Object.entries(links).forEach(([id, page]) => {
       .eq("id", me.id).select().single();
     if (error) throw error;
     showMessage("profileMessage", "Profil enregistré ✅");
-    loadMyName();
   });
 
-  handleForm("chatForm", "chatMessage", "...", async () => {
+  handleForm("chatForm", "chatMessage", "", async () => {
     const content = $("chatInput").value.trim();
     if (!content) return;
     const { data, error } = await client.from("messages")
@@ -621,12 +990,23 @@ Object.entries(links).forEach(([id, page]) => {
     addBubble(data);
   });
 
+  handleForm("inviteForm", "invitesMessage", "Envoi...", async () => {
+    const { data, error } = await client.rpc("send_invite",
+      { invite: $("inviteInput").value });
+    if (error) throw error;
+    $("inviteForm").reset();
+    showMessage("invitesMessage", data);
+    loadContacts();
+  });
+
   $("logoutButton").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
     if (error) return alert("Erreur : " + error.message);
     if (channel) client.removeChannel(channel);
     channel = me = friend = null;
     $("memberList").replaceChildren();
+    $("inviteList").replaceChildren();
+    signed.clear();
     $("chatList").replaceChildren();
     showPage("home");
   });
@@ -643,7 +1023,3 @@ Object.entries(links).forEach(([id, page]) => {
 </script>
 </body>
 </html>
-
-
-
-
