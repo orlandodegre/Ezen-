@@ -276,6 +276,32 @@ nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px
 #flameBar span { font-size: 30px; }
 #flameBar strong { display: block; color: #ffd45a; }
 #flameBar small { color: #b49cff; }
+/* FLAMME COMPACTE, ESPACEMENT, RÉPONSES, RÉACTIONS */
+#flameBar { align-self: center; gap: 8px; padding: 5px 16px; margin-top: 8px; }
+#flameBar span { font-size: 18px; }
+#flameBar strong { display: inline; font-size: 13px; margin-right: 6px; }
+#flameBar small { font-size: 12px; }
+#chatList { gap: 16px; padding: 4px 0; }
+.bubble { position: relative; flex: none; cursor: pointer; }
+.bubble.reacted { margin-bottom: 12px; }
+.reacts { position: absolute; bottom: -15px; left: 10px; background: #221d42; border: 1px solid #07061a;
+  border-radius: 14px; padding: 2px 8px; font-size: 14px; white-space: nowrap; }
+.mine .reacts { left: auto; right: 10px; }
+.quote { border-left: 3px solid #c3b2ff; background: #0004; border-radius: 8px; padding: 6px 9px;
+  margin-bottom: 6px; font-size: 13px; }
+.quote b { display: block; font-size: 12px; color: #d6caff; }
+.quote div { max-height: 38px; overflow: hidden; }
+#replyBar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#replyBar[hidden], #sheet[hidden] { display: none; }
+#replyBar .quote { flex: 1; min-width: 0; margin: 0; background: #17142e; }
+#replyBar button { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #252a3e; }
+#sheet { position: fixed; inset: 0; z-index: 10; background: #0009; display: flex; align-items: flex-end; }
+#sheet > div { width: 100%; max-width: 480px; margin: auto auto 0; background: #17142e;
+  border-radius: 24px 24px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+#sheetEmojis { display: flex; justify-content: space-between; margin-bottom: 14px; }
+#sheetEmojis button { width: 46px; height: 46px; margin: 0; padding: 0; border-radius: 50%;
+  background: none; font-size: 26px; }
+#sheetEmojis button.on { background: #5b22e0; }
 </style>
 </head>
 
@@ -451,6 +477,8 @@ nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
     <div id="emojiPanel" hidden></div>
+    <div id="replyBar" hidden><div class="quote" id="replyQuote"></div>
+      <button type="button" id="replyCancel" aria-label="Annuler la réponse">✕</button></div>
     <form id="chatForm">
       <div class="composer">
         <button type="button" id="chatPhoto" aria-label="Envoyer une photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
@@ -461,6 +489,13 @@ nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px
       <button type="submit" id="sendButton" aria-label="Envoyer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8z M6 12h7" /></svg></button>
     </form>
   </section>
+
+  <div id="sheet" hidden><div>
+    <div id="sheetEmojis"></div>
+    <button type="button" id="sheetReply">↩️ Répondre</button>
+    <button type="button" class="secondary" id="sheetPhoto">🖼️ Voir la photo</button>
+    <button type="button" class="secondary" id="sheetClose">Fermer</button>
+  </div></div>
 
   <nav id="nav">
     <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
@@ -816,6 +851,98 @@ Object.entries(links).forEach(([id, page]) => {
 
   const toBottom = () => { $("chatList").scrollTop = $("chatList").scrollHeight; };
 
+  // RÉPONSES ET RÉACTIONS
+  const loaded = new Map();      // messages affichés
+  const reactions = new Map();   // message -> (personne -> emoji)
+  let replying = null, selected = null;
+
+  function fillQuote(box, id) {
+    const original = loaded.get(id);
+    const who = document.createElement("b");
+    who.textContent = !original ? "Message" : original.sender_id === me.id ? "Toi" : friend.username;
+    const text = document.createElement("div");
+    text.textContent = original ? original.content : "Message plus ancien";
+    box.replaceChildren(who, text);
+  }
+
+  function renderReactions(id) {
+    const bubble = $("chatList").querySelector(`[data-id="${id}"]`);
+    if (!bubble) return;
+    bubble.querySelector(".reacts")?.remove();
+    const all = [...(reactions.get(id)?.values() || [])];
+    bubble.classList.toggle("reacted", all.length > 0);
+    if (!all.length) return;
+    const tag = document.createElement("span");
+    tag.className = "reacts";
+    tag.textContent = [...new Set(all)].join("") + (all.length > 1 ? " " + all.length : "");
+    bubble.append(tag);
+  }
+
+  function setReaction(id, user, emoji) {
+    if (!reactions.has(id)) reactions.set(id, new Map());
+    if (emoji) reactions.get(id).set(user, emoji);
+    else reactions.get(id).delete(user);
+    renderReactions(id);
+  }
+
+  async function loadReactions() {
+    const ids = [...loaded.keys()];
+    if (!ids.length) return;
+    const { data, error } = await client.from("reactions").select("*").in("message_id", ids);
+    if (error) return;
+    reactions.clear();
+    data.forEach(r => setReaction(r.message_id, r.user_id, r.emoji));
+    ids.forEach(renderReactions);
+  }
+
+  async function react(emoji) {
+    const id = selected.id;
+    const old = reactions.get(id)?.get(me.id);
+    $("sheet").hidden = true;
+    const { error } = old === emoji
+      ? await client.from("reactions").delete().eq("message_id", id).eq("user_id", me.id)
+      : await client.from("reactions").upsert({ message_id: id, user_id: me.id, emoji });
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    setReaction(id, me.id, old === emoji ? null : emoji);
+  }
+
+  ["❤️","😂","😮","😢","🔥","👍"].forEach(emoji => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = emoji;
+    button.onclick = () => react(emoji);
+    $("sheetEmojis").append(button);
+  });
+
+  function openSheet(m) {
+    selected = m;
+    [...$("sheetEmojis").children].forEach(b =>
+      b.classList.toggle("on", reactions.get(m.id)?.get(me.id) === b.textContent));
+    $("sheetPhoto").hidden = !m.image_path;
+    $("sheet").hidden = false;
+  }
+
+  function cancelReply() {
+    replying = null;
+    $("replyBar").hidden = true;
+  }
+
+  $("sheetReply").onclick = () => {
+    replying = selected.id;
+    fillQuote($("replyQuote"), replying);
+    $("replyBar").hidden = false;
+    $("sheet").hidden = true;
+    $("chatInput").focus();
+  };
+  $("sheetPhoto").onclick = () => {
+    const url = signed.get(selected.image_path);
+    $("sheet").hidden = true;
+    if (url) window.open(url, "_blank");
+  };
+  $("sheetClose").onclick = () => { $("sheet").hidden = true; };
+  $("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };
+  $("replyCancel").onclick = cancelReply;
+
   function addBubble(m) {
     if (!friend) return;
     const mine = m.sender_id === me.id;
@@ -826,15 +953,27 @@ Object.entries(links).forEach(([id, page]) => {
       if (mine && m.read_at) div.querySelector("time").textContent = hour(m.created_at) + " ✓✓";
       return;
     }
+    loaded.set(m.id, m);
     div = document.createElement("div");
+    div.onclick = () => openSheet(m);
     div.className = "bubble" + (mine ? " mine" : "");
     div.dataset.id = m.id;
     div.dataset.day = day(m.created_at);
+    if (m.reply_to) {
+      const quote = document.createElement("div");
+      quote.className = "quote";
+      fillQuote(quote, m.reply_to);
+      quote.onclick = (e) => {
+        e.stopPropagation();
+        list.querySelector(`[data-id="${m.reply_to}"]`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      div.append(quote);
+    }
     if (m.image_path) {
       const img = document.createElement("img");
       img.alt = "Photo";
       img.onload = toBottom;
-      img.onclick = () => window.open(img.src, "_blank");
       showImage(img, m.image_path);
       div.append(img);
     } else {
@@ -857,6 +996,7 @@ Object.entries(links).forEach(([id, page]) => {
         list.insertBefore(label, el);
       }
     });
+    renderReactions(m.id);
     toBottom();
   }
 
@@ -871,6 +1011,7 @@ Object.entries(links).forEach(([id, page]) => {
       .order("id", { ascending: false }).limit(100);
     if (error) return showMessage("chatMessage", "Erreur : " + error.message);
     data.reverse().forEach(addBubble);
+    loadReactions();
     markRead();
     loadFlame();
   }
@@ -900,6 +1041,10 @@ Object.entries(links).forEach(([id, page]) => {
     $("chatForm").reset();
     $("emojiPanel").hidden = true;
     $("flameBar").hidden = true;
+    loaded.clear();
+    reactions.clear();
+    cancelReply();
+    $("sheet").hidden = true;
     $("chatName").textContent = member.username;
     showStatus();
     showPage("chat");
@@ -932,9 +1077,11 @@ Object.entries(links).forEach(([id, page]) => {
       const up = await client.storage.from("chat").upload(path, blob, { contentType: "image/jpeg" });
       if (up.error) throw up.error;
       const { data, error } = await client.from("messages")
-        .insert({ recipient_id: to.id, content: "📷 Photo", image_path: path }).select().single();
+        .insert({ recipient_id: to.id, content: "📷 Photo", image_path: path,
+          ...(replying && { reply_to: replying }) }).select().single();
       if (error) throw error;
       clearMessage("chatMessage");
+      cancelReply();
       addBubble(data);
     } catch (error) {
       showMessage("chatMessage", "Erreur : " + error.message);
@@ -961,6 +1108,11 @@ Object.entries(links).forEach(([id, page]) => {
         changed();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, changed)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (payload) => {
+        const gone = payload.eventType === "DELETE";
+        const r = gone ? payload.old : payload.new;
+        if (loaded.has(r.message_id)) setReaction(r.message_id, r.user_id, gone ? null : r.emoji);
+      })
       .subscribe();
   }
 
@@ -1056,9 +1208,11 @@ Object.entries(links).forEach(([id, page]) => {
     const content = $("chatInput").value.trim();
     if (!content) return;
     const { data, error } = await client.from("messages")
-      .insert({ recipient_id: friend.id, content }).select().single();
+      .insert({ recipient_id: friend.id, content, ...(replying && { reply_to: replying }) })
+      .select().single();
     if (error) throw error;
     $("chatInput").value = "";
+    cancelReply();
     addBubble(data);
   });
 
