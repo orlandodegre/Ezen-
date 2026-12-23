@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -298,267 +296,170 @@ footer {
     </button>
   </section>
 
+  <!-- NOUVEAU MOT DE PASSE -->
+  <section id="newpassword" class="page">
+    <h2>Nouveau mot de passe</h2>
+    <p class="subtitle">Choisis ton nouveau mot de passe.</p>
+    <div id="newMessage" class="message"></div>
+    <form id="newForm">
+      <input id="newPass" type="password" minlength="6"
+        placeholder="Nouveau mot de passe (6 caractères minimum)" required>
+      <button type="submit" id="newButton">Enregistrer</button>
+    </form>
+  </section>
+
 </main>
 
 <footer>
   © 2026 EZEN - Connectés autrement.
 </footer>
 
-<script type="module">
-import { createClient } from
-  "https://esm.sh/@supabase/supabase-js@2";
-
-/* CONFIGURATION SUPABASE */
-const SUPABASE_URL =
-  "https://brwnqtirvaivluagktph.supabase.co";
-
-  const SUPABASE_KEY =
-
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyd25xdGlydmFpdmx1YWdrdHBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjEzMjcsImV4cCI6MjExMzUzNzMyN30.PZvKDBrYPXVigJlOv7wjegl8brt96IRKXNm8aIa0dVs";
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-/* NAVIGATION */
-const pages = document.querySelectorAll(".page");
-
-function showPage(pageName) {
-  pages.forEach(page => page.classList.remove("active"));
-  document.getElementById(pageName).classList.add("active");
+<!-- NAVIGATION : marche même si Supabase ne se charge pas -->
+<script>
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(name).classList.add("active");
   window.scrollTo(0, 0);
 }
 
-document.getElementById("goSignup").onclick =
-  () => showPage("signup");
+const links = {
+  goSignup: "signup", goLogin: "login",
+  signupToLogin: "login", signupToHome: "home",
+  loginToSignup: "signup", loginToHome: "home",
+  goReset: "reset", resetToLogin: "login"
+};
 
-document.getElementById("goLogin").onclick =
-  () => showPage("login");
+Object.entries(links).forEach(([id, page]) => {
+  document.getElementById(id).onclick = () => showPage(page);
+});
+</script>
 
-document.getElementById("signupToLogin").onclick =
-  () => showPage("login");
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-document.getElementById("signupToHome").onclick =
-  () => showPage("home");
+<script>
+(function () {
+  const SUPABASE_URL = "https://brwnqtirvaivluagktph.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyd25xdGlydmFpdmx1YWdrdHBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjEzMjcsImV4cCI6MjExMzUzNzMyN30.PZvKDBrYPXVigJlOv7wjegl8brt96IRKXNm8aIa0dVs";
 
-document.getElementById("loginToSignup").onclick =
-  () => showPage("signup");
+  const $ = (id) => document.getElementById(id);
 
-document.getElementById("loginToHome").onclick =
-  () => showPage("home");
+  function showMessage(id, text) {
+    $(id).textContent = text;
+    $(id).classList.add("show");
+  }
 
-document.getElementById("goReset").onclick =
-  () => showPage("reset");
+  function clearMessage(id) {
+    $(id).textContent = "";
+    $(id).classList.remove("show");
+  }
 
-document.getElementById("resetToLogin").onclick =
-  () => showPage("login");
-
-/* MESSAGES */
-function showMessage(id, message) {
-  const element = document.getElementById(id);
-  element.textContent = message;
-  element.classList.add("show");
-}
-
-function clearMessage(id) {
-  const element = document.getElementById(id);
-  element.textContent = "";
-  element.classList.remove("show");
-}
-
-/* INSCRIPTION */
-document.getElementById("signupForm")
-.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  clearMessage("signupMessage");
-
-  const username =
-    document.getElementById("signupUsername").value.trim();
-
-  const email =
-    document.getElementById("signupEmail").value.trim();
-
-  const password =
-    document.getElementById("signupPassword").value;
-
-  const confirm =
-    document.getElementById("signupConfirm").value;
-
-  const button = document.getElementById("signupButton");
-
-  if (password !== confirm) {
-    showMessage("signupMessage",
-      "Les deux mots de passe ne correspondent pas.");
+  if (!window.supabase) {
+    ["signupMessage", "loginMessage", "resetMessage"].forEach(id =>
+      showMessage(id, "Service indisponible. Vérifie ta connexion puis recharge la page."));
+    document.querySelectorAll("form").forEach(f =>
+      f.onsubmit = (e) => e.preventDefault());
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("signupMessage",
-      "Le mot de passe doit contenir au moins 6 caractères.");
-    return;
+  // À lire AVANT createClient, qui efface l'adresse
+  let recovering = location.hash.includes("type=recovery");
+  const redirectUrl = location.origin + location.pathname;
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function showDashboard(user) {
+    if (!user) return;
+    if (recovering) return showPage("newpassword");
+    $("userName").textContent =
+      "Bienvenue, " + (user.user_metadata?.username || "Membre EZEN");
+    $("userEmail").textContent = user.email || "";
+    showPage("dashboard");
   }
 
-  button.disabled = true;
-  button.textContent = "Création en cours...";
-
-  try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          username: username
-        },
-        emailRedirectTo: window.location.origin
+  function handleForm(formId, messageId, busyText, action) {
+    $(formId).addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage(messageId);
+      const button = $(formId).querySelector("button");
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = busyText;
+      try {
+        await action();
+      } catch (error) {
+        showMessage(messageId, "Erreur : " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
       }
     });
+  }
 
-    if (error) throw error;
-
-    if (data.session) {
-      showDashboard(data.user);
-    } else {
-      showMessage("signupMessage",
-        "Ton compte a été créé ! Vérifie ta boîte e-mail pour confirmer ton inscription avant de te connecter.");
+  handleForm("signupForm", "signupMessage", "Création en cours...", async () => {
+    const password = $("signupPassword").value;
+    if (password !== $("signupConfirm").value) {
+      showMessage("signupMessage", "Les deux mots de passe ne correspondent pas.");
+      return;
     }
-
-  } catch (error) {
-    showMessage("signupMessage",
-      "Erreur : " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Créer mon compte";
-  }
-});
-
-/* CONNEXION */
-document.getElementById("loginForm")
-.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  clearMessage("loginMessage");
-
-  const email =
-    document.getElementById("loginEmail").value.trim();
-
-  const password =
-    document.getElementById("loginPassword").value;
-
-  const button = document.getElementById("loginButton");
-
-  button.disabled = true;
-  button.textContent = "Connexion...";
-
-  try {
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
+    const { data, error } = await client.auth.signUp({
+      email: $("signupEmail").value.trim(),
+      password,
+      options: {
+        data: { username: $("signupUsername").value.trim() },
+        emailRedirectTo: redirectUrl
+      }
+    });
     if (error) throw error;
+    $("signupForm").reset();
+    if (data.session) showDashboard(data.user);
+    else showMessage("signupMessage",
+      "Vérifie ta boîte e-mail pour confirmer ton inscription.");
+  });
 
+  handleForm("loginForm", "loginMessage", "Connexion...", async () => {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+    if (error) throw error;
+    $("loginForm").reset();
     showDashboard(data.user);
+  });
 
-  } catch (error) {
-    showMessage("loginMessage",
-      "Connexion impossible : " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Se connecter";
-  }
-});
-
-/* MOT DE PASSE OUBLIE */
-document.getElementById("resetForm")
-.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  clearMessage("resetMessage");
-
-  const email =
-    document.getElementById("resetEmail").value.trim();
-
-  const button = document.getElementById("resetButton");
-
-  button.disabled = true;
-  button.textContent = "Envoi...";
-
-  try {
-    const { error } =
-      await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin
-      });
-
+  handleForm("resetForm", "resetMessage", "Envoi...", async () => {
+    const { error } = await client.auth.resetPasswordForEmail(
+      $("resetEmail").value.trim(), { redirectTo: redirectUrl });
     if (error) throw error;
-
     showMessage("resetMessage",
-      "Si cette adresse est associée à un compte, tu recevras un e-mail avec les instructions.");
+      "Si cette adresse est associée à un compte, tu recevras un e-mail.");
+  });
 
-  } catch (error) {
-    showMessage("resetMessage",
-      "Erreur : " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Envoyer le lien";
-  }
-});
+  handleForm("newForm", "newMessage", "Enregistrement...", async () => {
+    const { data, error } = await client.auth.updateUser({
+      password: $("newPass").value
+    });
+    if (error) throw error;
+    recovering = false;
+    $("newForm").reset();
+    showDashboard(data.user);
+  });
 
-/* ESPACE UTILISATEUR */
-function showDashboard(user) {
-  if (!user) return;
+  $("logoutButton").addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+    if (error) return alert("Erreur : " + error.message);
+    showPage("home");
+  });
 
-  const username =
-    user.user_metadata?.username || "Membre EZEN";
-
-  document.getElementById("userName").textContent =
-    "Bienvenue, " + username;
-
-  document.getElementById("userEmail").textContent =
-    user.email || "";
-
-  showPage("dashboard");
-}
-
-/* VERIFICATION DE SESSION */
-async function checkSession() {
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  if (data.session) {
-    showDashboard(data.session.user);
-  }
-}
-
-/* SUIVI DE CONNEXION */
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session) {
-    showDashboard(session.user);
-  }
-});
-
-/* DECONNEXION */
-document.getElementById("logoutButton")
-.addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  showPage("home");
-});
-
-/* DEMARRAGE */
-checkSession();
-
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") recovering = true;
+    if (session && ["INITIAL_SESSION", "SIGNED_IN", "PASSWORD_RECOVERY"].includes(event)) {
+      // Ne pas changer de page si on est déjà connecté (retour sur l'onglet)
+      if (!$("dashboard").classList.contains("active")) showDashboard(session.user);
+    }
+  });
+})();
 </script>
 </body>
 </html>
+
+
