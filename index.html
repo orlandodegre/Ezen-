@@ -313,6 +313,21 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
 .pick { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px;
   background: #131128; border-radius: 14px; }
 .pick input { width: 22px; height: 22px; margin: 0; }
+#storyRow { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+#storyRow button { flex: none; width: 74px; margin: 0; padding: 0; background: none; font-size: 12px;
+  font-weight: normal; color: #d5ceff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#storyRow .avatar { display: flex; width: 68px; height: 68px; margin: 0 auto 6px; font-size: 26px;
+  border: 3px solid #7c4dff; }
+#storyRow .add { background: #15122e; border: 1px solid #2b2650; font-size: 30px; }
+#viewer { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column;
+  padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+#viewer[hidden], #viewerDelete[hidden] { display: none; }
+#storyProgress { height: 3px; background: #ffffff33; border-radius: 3px; overflow: hidden; }
+#storyProgress i { display: block; height: 100%; width: 0; background: white; }
+#viewerHead { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+#viewerHead strong { flex: 1; }
+#viewerHead button { width: auto; margin: 0; padding: 8px 12px; background: #252a3e; }
+#viewerImage { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 </style>
 </head>
 
@@ -453,6 +468,8 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
       <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
       <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
     </div>
+    <div id="storyRow"></div>
+    <input id="storyFile" type="file" accept="image/*" hidden>
     <input id="search" type="search" placeholder="Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
@@ -535,6 +552,14 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
     <button type="button" class="secondary" id="sheetPhoto">Voir la photo</button>
     <button type="button" class="secondary" id="sheetClose">Fermer</button>
   </div></div>
+
+  <div id="viewer" hidden>
+    <div id="storyProgress"><i></i></div>
+    <div id="viewerHead"><strong id="viewerName"></strong>
+      <button type="button" id="viewerDelete">Supprimer</button>
+      <button type="button" id="viewerClose" aria-label="Fermer">✕</button></div>
+    <img id="viewerImage" alt="Story">
+  </div>
 
   <nav id="nav">
     <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
@@ -717,6 +742,132 @@ Object.entries(links).forEach(([id, page]) => {
     setAvatar($("profileAvatar"), data);
   }
 
+  // STORIES
+  let storyTurn = 0, queue = [], position = 0, storyTimer = null, author = null;
+
+  async function loadStories() {
+    const turn = ++storyTurn;
+    const [list, links, people] = await Promise.all([
+      client.from("stories").select("*").order("id"),
+      client.from("friendships").select("*").eq("status", "accepted"),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (turn !== storyTurn || !me) return;
+    if (list.error || links.error || people.error) return;
+    const fresh = (x) => Date.now() - new Date(x.created_at) < 86400000;
+    // efface mes stories de plus de 24 h
+    const old = list.data.filter(x => x.user_id === me.id && !fresh(x));
+    if (old.length) {
+      const removed = await client.storage.from("stories").remove(old.map(x => x.path));
+      if (!removed.error) await client.from("stories").delete().in("id", old.map(x => x.id));
+    }
+    if (turn !== storyTurn || !me) return;
+    const contacts = new Set(links.data.map(l =>
+      l.requester_id === me.id ? l.addressee_id : l.requester_id));
+    const circle = (label, inside, run) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.append(inside, label);
+      button.onclick = run;
+      return button;
+    };
+    const plus = document.createElement("span");
+    plus.className = "avatar add";
+    plus.textContent = "+";
+    const items = [circle("Ajouter", plus, () => $("storyFile").click())];
+    const sorted = [...people.data].sort((a, b) => (b.id === me.id) - (a.id === me.id));
+    sorted.forEach(person => {
+      if (person.id !== me.id && !contacts.has(person.id)) return;
+      const theirs = list.data.filter(x => x.user_id === person.id && fresh(x));
+      if (!theirs.length) return;
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      setAvatar(avatar, person);
+      const label = person.id === me.id ? "Ma story" : person.username;
+      items.push(circle(label, avatar, () => openStories(theirs, person, label)));
+    });
+    $("storyRow").replaceChildren(...items);
+  }
+
+  function openStories(list, person, label) {
+    queue = list;
+    position = 0;
+    author = { id: person.id, label };
+    $("viewerDelete").hidden = person.id !== me.id;
+    $("viewer").hidden = false;
+    showStory();
+  }
+
+  function closeStory() {
+    clearTimeout(storyTimer);
+    queue = [];
+    $("viewer").hidden = true;
+    $("viewerImage").removeAttribute("src");
+  }
+
+  async function showStory() {
+    clearTimeout(storyTimer);
+    const story = queue[position];
+    if (!story) return closeStory();
+    const bar = $("storyProgress").firstElementChild;
+    bar.style.transition = "none";
+    bar.style.width = "0";
+    $("viewerImage").removeAttribute("src");
+    $("viewerName").textContent = author.label + " · " + hour(story.created_at);
+    const { data, error } = await client.storage.from("stories").createSignedUrl(story.path, 3600);
+    if (queue[position] !== story) return;
+    if (error) { closeStory(); return showMessage("membersMessage", "Story indisponible."); }
+    // le décompte commence quand la photo est affichée
+    $("viewerImage").onload = () => {
+      if (queue[position] !== story) return;
+      bar.offsetWidth;
+      bar.style.transition = "width 5s linear";
+      bar.style.width = "100%";
+      storyTimer = setTimeout(nextStory, 5000);
+    };
+    $("viewerImage").src = data.signedUrl;
+  }
+
+  function nextStory() {
+    position++;
+    showStory();
+  }
+
+  $("viewerImage").onclick = nextStory;
+  $("viewerClose").onclick = closeStory;
+  $("viewerDelete").onclick = async () => {
+    clearTimeout(storyTimer);
+    const story = queue[position];
+    if (!story || !confirm("Supprimer cette story ?")) return showStory();
+    const removed = await client.storage.from("stories").remove([story.path]);
+    const { error } = removed.error ? removed
+      : await client.from("stories").delete().eq("id", story.id);
+    closeStory();
+    if (error) showMessage("membersMessage", "Erreur : " + error.message);
+    loadStories();
+  };
+
+  $("storyFile").onchange = async () => {
+    const file = $("storyFile").files[0];
+    if (!file) return;
+    showMessage("membersMessage", "Publication de la story...");
+    try {
+      const blob = await jpeg(file, 1280);
+      const path = `${me.id}/${Date.now()}.jpg`;
+      const up = await client.storage.from("stories")
+        .upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { error } = await client.from("stories").insert({ path });
+      if (error) throw error;
+      showMessage("membersMessage", "Story publiée pour 24 heures.");
+      loadStories();
+    } catch (error) {
+      showMessage("membersMessage", "Erreur : " + error.message);
+    } finally {
+      $("storyFile").value = "";
+    }
+  };
+
   // CONTACTS ET INVITATIONS
   const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const day = (d) => {
@@ -780,6 +931,7 @@ Object.entries(links).forEach(([id, page]) => {
 
   let loading = 0;
   async function loadContacts() {
+    loadStories();
     const turn = ++loading;
     const [links, people, code, msgs, fire, groups, members] = await Promise.all([
       client.from("friendships").select("*"),
@@ -850,7 +1002,7 @@ Object.entries(links).forEach(([id, page]) => {
     $("inviteList").replaceChildren(...invites);
     $("notifButton").classList.toggle("alert", received > 0);
     if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche + pour inviter un ami.");
-    else clearMessage("membersMessage");
+    else if ($("membersMessage").textContent.startsWith("Aucune")) clearMessage("membersMessage");
     filterList();
   }
 
@@ -858,6 +1010,7 @@ Object.entries(links).forEach(([id, page]) => {
     stopRecording(false);
     friend = null;
     showPage("members");
+    clearMessage("membersMessage");
     loadContacts();
   }
 
@@ -1355,6 +1508,7 @@ Object.entries(links).forEach(([id, page]) => {
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, changed)
       .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, changed)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, changed)
       .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (payload) => {
         const gone = payload.eventType === "DELETE";
         const r = gone ? payload.old : payload.new;
@@ -1485,6 +1639,8 @@ Object.entries(links).forEach(([id, page]) => {
   $("logoutButton").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
     stopRecording(false);
+    closeStory();
+    $("storyRow").replaceChildren();
     if (error) return alert("Erreur : " + error.message);
     if (channel) client.removeChannel(channel);
     channel = me = friend = null;
