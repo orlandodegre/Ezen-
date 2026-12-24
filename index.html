@@ -492,6 +492,26 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 @keyframes dot { 30% { transform: translateY(-5px); opacity: .6; } }
 #sheet > div { max-height: 85vh; overflow-y: auto; }
 #sheet button.secondary, #sheet button { margin-bottom: 8px; }
+/* THÈMES */
+#chat .bubble.mine { background: linear-gradient(135deg, var(--mine1), var(--mine2)); }
+#chat .bubble.mine::after { background: var(--mine2); }
+#chat .bubble.theirs, #chat .bubble.theirs::after, #chat #typing div { background: var(--theirs); }
+#chat #sendButton { background: var(--accent); }
+#chat #typing i { background: var(--accent); }
+#chat .chathead { gap: 8px; }
+#chat .chathead .round { width: 38px; height: 38px; flex: none; padding: 0; }
+#chat .chathead .who { min-width: 0; }
+#chat .chathead h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#themeButton[hidden] { display: none; }
+#themeSheet .card { max-height: 85vh; overflow-y: auto; }
+#themeChoices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+#themeChoices .swatch { display: flex; flex-direction: column; align-items: center; gap: 4px;
+  margin: 0; padding: 10px 4px; background: #ffffff0d; border: 2px solid transparent; border-radius: 14px; }
+#themeChoices .swatch.on { border-color: white; }
+#themeChoices .swatch.locked { opacity: .45; }
+#themeChoices i { width: 44px; height: 44px; border-radius: 50%; }
+#themeChoices b { font-size: 13px; color: white; }
+#themeChoices small { font-size: 10px; line-height: 1.2; }
 </style>
 </head>
 
@@ -741,6 +761,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
       <div id="chatDot" class="dot"><div id="chatAvatar" class="avatar"></div></div>
       <div class="who"><div class="nameline"><h2 id="chatName"></h2>
         <button type="button" id="flameChip" hidden></button></div><small id="chatStatus"></small></div>
+      <button type="button" class="round secondary" id="themeButton" aria-label="Thème de la discussion" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.3-2.800 1.900-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 11h.01M10.500 7.500h.01M15 8h.01"/></svg></button>
       <button type="button" class="round secondary" id="timerButton" aria-label="Messages éphémères"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
       <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
     </div>
@@ -791,6 +812,13 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
     <div id="partyFlame"></div>
     <h3 id="partyText"></h3>
     <p id="partyName"></p>
+  </div></div>
+
+  <div id="themeSheet" class="overlay" hidden><div class="card">
+    <h3>Thème de la discussion</h3>
+    <p>Plus votre flamme dure, plus vous débloquez de thèmes. Le thème est le même pour vous deux.</p>
+    <div id="themeChoices"></div>
+    <button type="button" class="secondary" id="themeClose">Fermer</button>
   </div></div>
 
   <div id="timerSheet" class="overlay" hidden><div class="card">
@@ -970,6 +998,7 @@ Object.entries(links).forEach(([id, page]) => {
       const { data } = await client.from("profiles")
         .select("last_seen").eq("id", friend.id).maybeSingle();
       if (data && friend) { friend.last_seen = data.last_seen; showStatus(); }
+      loadTheme();   // l'autre a pu changer le thème
     } else if ($("members").classList.contains("active")) loadContacts();
   }, 30000);
 
@@ -1095,6 +1124,76 @@ Object.entries(links).forEach(([id, page]) => {
       ping();
     };
   }
+
+  // THÈMES : un par palier de flamme
+  // [jours, nom, lueur, fond, vague, mes bulles (début, fin), bulles reçues, accent]
+  const THEMES = [
+    [0,   "Nuit",    "#2a1470", "#07061a", "#5b2be0", "#6f35f5", "#5320d6", "#191634", "#7446ff"],
+    [1,   "Braise",  "#6b2305", "#130805", "#ff6a00", "#e8620c", "#b93a06", "#2b170f", "#ff7a1a"],
+    [10,  "Aurore",  "#5c4300", "#100c03", "#ffb300", "#a86f00", "#805000", "#282008", "#c98c00"],
+    [30,  "Océan",   "#06356e", "#030d1c", "#1e8bff", "#0f76e0", "#0a52ab", "#0d1f38", "#1e8bff"],
+    [60,  "Galaxie", "#4b0f66", "#0f0417", "#d64bff", "#b530e0", "#6d1fc4", "#26103a", "#b43cff"],
+    [100, "Rubis",   "#6e0a24", "#150308", "#ff2d55", "#d91e48", "#990f30", "#2f0d17", "#ff2d55"],
+    [365, "Phénix",  "#6a4a00", "#050505", "#ffcc33", "#8a6a10", "#5c4300", "#1d1a12", "#b8901f"]
+  ];
+  let theme = 0, themeBest = 0;
+
+  const wave = (color) => 'url("data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'>" +
+    "<path fill='" + color + "' fill-opacity='.16' d='M0 40C90 10 130 120 230 100S340 30 400 20V160H0z'/>" +
+    "<path fill='" + color + "' fill-opacity='.13' d='M0 110C80 70 160 150 260 130S360 80 400 70V160H0z'/></svg>") + '")';
+
+  function applyTheme(days) {
+    theme = days;
+    const [, , glow, base, tint, mine1, mine2, theirs, accent] =
+      THEMES.find(t => t[0] === days) || THEMES[0];
+    const chat = $("chat");
+    chat.style.background = wave(tint) + " bottom / 100% 230px no-repeat, " +
+      "radial-gradient(80% 25% at 0 0, " + glow + " 0, transparent 70%), " + base;
+    for (const [name, value] of Object.entries({ mine1, mine2, theirs, accent })) {
+      chat.style.setProperty("--" + name, value);
+    }
+  }
+
+  function showThemes() {
+    $("themeChoices").replaceChildren(...THEMES.map(([days, name, , base, , mine1, mine2]) => {
+      const open = days <= themeBest;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "swatch" + (days === theme ? " on" : "") + (open ? "" : " locked");
+      button.disabled = !open;
+      const dot = document.createElement("i");
+      dot.style.background = "linear-gradient(135deg, " + mine1 + " 30%, " + mine2 + " 60%, " + base + ")";
+      const label = document.createElement("b");
+      label.textContent = name;
+      const note = document.createElement("small");
+      note.textContent = open ? (days === theme ? "Choisi" : "Débloqué")
+        : days + (days > 1 ? " jours de flamme" : " jour de flamme");
+      button.append(dot, label, note);
+      button.onclick = () => chooseTheme(days);
+      return button;
+    }));
+  }
+
+  async function loadTheme() {
+    const chat = friend;
+    if (!chat || chat.group) return;
+    const { data, error } = await client.rpc("get_theme", { target: chat.id });
+    if (friend !== chat || error || !data?.[0]) return;
+    themeBest = data[0].best;
+    applyTheme(data[0].theme);
+    showThemes();
+  }
+
+  async function chooseTheme(days) {
+    const chat = friend;
+    $("themeSheet").hidden = true;
+    const { error } = await client.rpc("set_theme", { target: chat.id, choice: days });
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    if (friend === chat) applyTheme(days);
+  }
+  $("themeButton").onclick = () => { showThemes(); loadTheme(); $("themeSheet").hidden = false; };
+  $("themeClose").onclick = () => { $("themeSheet").hidden = true; };
 
   // MESSAGES ÉPHÉMÈRES
   const DURATIONS = [[0, "Désactivés"], [3600, "1 heure"], [86400, "24 heures"], [604800, "7 jours"]];
@@ -1256,7 +1355,7 @@ Object.entries(links).forEach(([id, page]) => {
     celebrated.add(key);
     $("partyFlame").replaceChildren(flameIcon(streak.days));
     $("partyText").textContent = "Vous venez d'atteindre " + tier.from + " jours de flammes !";
-    $("partyName").textContent = tier.name;
+    $("partyName").textContent = tier.name + " · nouveau thème débloqué";
     $("party").style.setProperty("--fire", tier.main);
     $("party").hidden = false;
     clearTimeout(partyTimer);
@@ -1644,7 +1743,7 @@ Object.entries(links).forEach(([id, page]) => {
   function openMembers() {
     playing?.pause();
     hideTyping();
-    $("timerSheet").hidden = true;
+    $("timerSheet").hidden = $("themeSheet").hidden = true;
     resetFlame();
     stopRecording(false);
     friend = null;
@@ -2277,7 +2376,12 @@ Object.entries(links).forEach(([id, page]) => {
     playing?.pause();
     $("timerSheet").hidden = true;
     showStatus();
+    $("themeSheet").hidden = true;
+    $("themeButton").hidden = !!member.group;
+    themeBest = 0;
+    applyTheme(0);
     showPage("chat");
+    loadTheme();
     loadTimer();
     loadChat();
   }
