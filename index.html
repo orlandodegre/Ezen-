@@ -363,6 +363,43 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
 nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; }
   #storyProgress i { transition: width 5s linear !important; } }
+/* NOUVEAU STYLE : accueil, connexion, profil, ajouter, notifications */
+header { display: none; }
+main { margin: 0 auto; padding: calc(30px + env(safe-area-inset-top)) 20px 20px; }
+input, textarea { border-radius: 16px; background: #15122e; border-color: #2b2650; }
+button { border-radius: 16px; background: linear-gradient(135deg, #8b5cff, #5b2be0); }
+button.secondary { background: #17142e; border: 1px solid #2f2960; }
+button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8px; }
+.home { padding-top: 8vh; }
+.hero { font-size: 72px; font-weight: 900; letter-spacing: 4px; margin-bottom: 18px;
+  background: linear-gradient(135deg, #d0c2ff, #7c4dff); -webkit-background-clip: text;
+  background-clip: text; color: transparent; filter: drop-shadow(0 0 22px #6c3bff88); }
+.hero span { color: inherit; }
+.home h1 { font-size: 28px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 40px; }
+.chips span { padding: 8px 14px; font-size: 13px; color: #d5ceff; border: 1px solid #2f2960;
+  border-radius: 20px; background: #15122e; }
+.auth .brand { text-align: center; font-size: 40px; font-weight: 900; letter-spacing: 3px; color: #9b7bff;
+  margin: 4vh 0 24px; text-shadow: 0 0 24px #6c3bff; }
+.auth h2, .auth .subtitle { text-align: center; }
+.panel { background: #131128; border: 1px solid #241f48; border-radius: 22px; padding: 18px; margin-bottom: 16px; }
+.panel.center { text-align: center; color: #b9b0e8; }
+#profile h2, #notifications h2 { margin-bottom: 16px; }
+#profile label { display: block; font-size: 13px; color: #b9b0e8; margin: 0 0 6px 4px; }
+#profileAvatar.big { width: 120px; height: 120px; font-size: 44px; border: 4px solid #7c4dff;
+  box-shadow: 0 0 28px #6c3bff77; margin-bottom: 8px; }
+.codebox small { display: block; color: #a9a4cc; margin-bottom: 14px; }
+.codebox strong { color: #c9b8ff; }
+.title { display: flex; align-items: center; gap: 14px; font-weight: bold; margin-bottom: 16px; }
+.title i { width: 48px; height: 48px; flex: none; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; background: #2a1d66; color: #c3b2ff; }
+.title i svg { width: 26px; height: 26px; }
+.title small { display: block; font-weight: normal; color: #a9a4cc; margin-top: 3px; }
+#invites .message { margin: 0 0 8px; }
+#invites button.link { width: 100%; }
+#inviteList .member { flex-wrap: wrap; }
+#inviteList .member small { white-space: normal; }
+#inviteList .member .info { min-width: 120px; }
 </style>
 </head>
 
@@ -377,18 +414,17 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
 
   <!-- ACCUEIL -->
   <section id="home" class="page active home">
-    <h1>Bienvenue sur <span>EZEN</span></h1>
-    <p>
-      Un nouvel espace pour se connecter, partager
-      et créer des liens autrement.
-    </p>
-
+    <div class="hero">EZEN<span>.</span></div>
+    <h1>Connectés autrement</h1>
+    <p>Discute, partage tes moments et garde la flamme avec tes proches.</p>
+    <div class="chips"><span>Discussions privées</span><span>Stories</span><span>Flammes</span></div>
     <button id="goSignup">Créer un compte</button>
     <button class="secondary" id="goLogin">Se connecter</button>
   </section>
 
   <!-- INSCRIPTION -->
-  <section id="signup" class="page">
+  <section id="signup" class="page auth">
+    <div class="brand">EZEN.</div>
     <h2>Créer un compte</h2>
     <p class="subtitle">Rejoins la communauté EZEN.</p>
 
@@ -421,7 +457,8 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
   </section>
 
   <!-- CONNEXION -->
-  <section id="login" class="page">
+  <section id="login" class="page auth">
+    <div class="brand">EZEN.</div>
     <h2>Content de te revoir !</h2>
     <p class="subtitle">Connecte-toi à ton compte EZEN.</p>
 
@@ -447,7 +484,8 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
   </section>
 
   <!-- MOT DE PASSE OUBLIE -->
-  <section id="reset" class="page">
+  <section id="reset" class="page auth">
+    <div class="brand">EZEN.</div>
     <h2>Mot de passe oublié</h2>
     <p class="subtitle">
       Entre ton adresse e-mail pour recevoir un lien de réinitialisation.
@@ -470,7 +508,8 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
   </section>
 
   <!-- NOUVEAU MOT DE PASSE -->
-  <section id="newpassword" class="page">
+  <section id="newpassword" class="page auth">
+    <div class="brand">EZEN.</div>
     <h2>Nouveau mot de passe</h2>
     <p class="subtitle">Choisis ton nouveau mot de passe.</p>
     <div id="newMessage" class="message"></div>
@@ -484,16 +523,24 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
   <!-- PROFIL -->
   <section id="profile" class="page">
     <h2>Mon profil</h2>
-    <p class="subtitle">Les membres verront ton pseudo et ta bio.</p>
+    <div class="panel center">
+      <div id="profileAvatar" class="avatar big"></div>
+      <button type="button" class="link" id="photoButton">Changer ma photo</button>
+      <input id="photoInput" type="file" accept="image/*" hidden>
+    </div>
     <div id="profileMessage" class="message"></div>
-    <div id="profileAvatar" class="avatar big"></div>
-    <button type="button" class="secondary" id="photoButton">Changer ma photo</button>
-    <input id="photoInput" type="file" accept="image/*" hidden>
-    <form id="profileForm">
+    <form id="profileForm" class="panel">
+      <label for="profileUsername">Pseudo</label>
       <input id="profileUsername" type="text" placeholder="Ton pseudo" required maxlength="30">
-      <textarea id="profileBio" rows="3" maxlength="160" placeholder="Ta bio"></textarea>
+      <label for="profileBio">Bio</label>
+      <textarea id="profileBio" rows="3" maxlength="160" placeholder="Parle un peu de toi"></textarea>
       <button type="submit">Enregistrer</button>
     </form>
+    <div class="panel codebox">Mon code
+      <strong id="myCode">…</strong>
+      <small>Donne-le à un ami pour qu'il t'ajoute.</small>
+      <button type="button" class="secondary" id="copyCode">Copier mon code</button>
+    </div>
     <button class="secondary" id="logoutButton">Se déconnecter</button>
   </section>
 
@@ -510,21 +557,31 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
     <div id="memberList"></div>
   </section>
 
-  <!-- AJOUTER / NOTIFICATIONS -->
+  <!-- AJOUTER -->
   <section id="invites" class="page">
     <h2>Ajouter</h2>
-    <p class="subtitle">Ajoute un ami avec son code ou crée un groupe.</p>
-    <div class="codebox">Mon code
-      <strong id="myCode">…</strong>
-      <button type="button" class="secondary" id="copyCode">Copier mon code</button>
+    <p class="subtitle">Que veux-tu faire ?</p>
+    <div class="panel">
+      <div class="title"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M19 8v6M16 11h6"/></svg></i><div>Ajouter un ami<small>Avec son code personnel</small></div></div>
+      <form id="inviteForm">
+        <input id="inviteInput" type="text" placeholder="Code de ton ami" required
+          maxlength="12" autocapitalize="off" autocomplete="off">
+        <button type="submit">Envoyer l'invitation</button>
+      </form>
+      <div id="invitesMessage" class="message"></div>
+      <button type="button" class="link" data-go="profile">Voir mon code</button>
     </div>
-    <form id="inviteForm">
-      <input id="inviteInput" type="text" placeholder="Code de ton ami" required
-        maxlength="12" autocapitalize="off" autocomplete="off">
-      <button type="submit">Ajouter un ami</button>
-    </form>
-    <button type="button" class="secondary" id="newGroupButton">Créer un groupe</button>
-    <div id="invitesMessage" class="message"></div>
+    <div class="panel">
+      <div class="title"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.800 3.5 5.5"/></svg></i><div>Créer un groupe<small>Avec tes contacts</small></div></div>
+      <button type="button" class="secondary" id="newGroupButton">Créer un groupe</button>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="notifications" class="page">
+    <h2>Notifications</h2>
+    <p class="subtitle">Tes invitations.</p>
+    <div id="notifMessage" class="message"></div>
     <div id="inviteList"></div>
   </section>
 
@@ -615,7 +672,7 @@ nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
   <nav id="nav">
     <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
     <button class="plus" data-go="invites" aria-label="Ajouter un contact"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button data-go="invites" id="notifButton"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
+    <button data-go="notifications" id="notifButton"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
     <button data-go="profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg><span>Profil</span></button>
   </nav>
 
@@ -631,10 +688,9 @@ function showPage(name) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById(name).classList.add("active");
   window.scrollTo(0, 0);
-  const tab = name === "invites" ? "notifButton" : null;
   document.querySelectorAll("#nav button:not(.plus)").forEach(b =>
-    b.classList.toggle("on", tab ? b.id === tab : b.dataset.go === name && !b.id));
-  const inApp = ["members", "invites", "profile", "chat", "newgroup", "groupinfo"].includes(name);
+    b.classList.toggle("on", b.dataset.go === name));
+  const inApp = ["members", "invites", "notifications", "profile", "chat", "newgroup", "groupinfo"].includes(name);
   document.body.classList.toggle("app", inApp);
   document.getElementById("nav")?.classList.toggle("show", inApp && !["chat", "newgroup", "groupinfo"].includes(name));
 }
@@ -791,6 +847,7 @@ Object.entries(links).forEach(([id, page]) => {
     $("profileUsername").value = data.username;
     $("profileBio").value = data.bio;
     setAvatar($("profileAvatar"), data);
+    loadContacts();
   }
 
   // FLAMMES : un style par palier
@@ -1040,7 +1097,7 @@ Object.entries(links).forEach(([id, page]) => {
       button.onclick = async () => {
         button.disabled = true;
         const { error } = await run();
-        if (error) showMessage("invitesMessage", "Erreur : " + error.message);
+        if (error) showMessage("notifMessage", "Erreur : " + error.message);
         loadContacts();
       };
       div.append(button);
@@ -1128,6 +1185,12 @@ Object.entries(links).forEach(([id, page]) => {
     });
     $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
     $("inviteList").replaceChildren(...invites);
+    if (!invites.length) {
+      const empty = document.createElement("div");
+      empty.className = "panel center";
+      empty.textContent = "Aucune invitation pour le moment.";
+      $("inviteList").append(empty);
+    }
     $("notifButton").classList.toggle("alert", received > 0);
     if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche + pour inviter un ami.");
     else if ($("membersMessage").textContent.startsWith("Aucune")) clearMessage("membersMessage");
@@ -1143,6 +1206,13 @@ Object.entries(links).forEach(([id, page]) => {
     loadContacts();
   }
 
+  function openNotifications() {
+    friend = null;
+    clearMessage("notifMessage");
+    showPage("notifications");
+    loadContacts();
+  }
+
   function openInvites() {
     friend = null;
     clearMessage("invitesMessage");
@@ -1152,7 +1222,8 @@ Object.entries(links).forEach(([id, page]) => {
   }
 
   document.querySelectorAll("[data-go]").forEach(button => {
-    button.onclick = () => ({ members: openMembers, invites: openInvites, profile: openProfile })
+    button.onclick = () => ({ members: openMembers, invites: openInvites,
+      notifications: openNotifications, profile: openProfile })
       [button.dataset.go]();
   });
   $("addButton").onclick = openInvites;
@@ -1160,9 +1231,9 @@ Object.entries(links).forEach(([id, page]) => {
   $("copyCode").onclick = async () => {
     try {
       await navigator.clipboard.writeText($("myCode").textContent);
-      showMessage("invitesMessage", "Code copié.");
+      showMessage("profileMessage", "Code copié.");
     } catch {
-      showMessage("invitesMessage", "Appuie longtemps sur le code pour le copier.");
+      showMessage("profileMessage", "Appuie longtemps sur le code pour le copier.");
     }
   };
 
@@ -1624,7 +1695,8 @@ Object.entries(links).forEach(([id, page]) => {
     if (channel) return;
     const changed = () => {
       if ($("members").classList.contains("active") ||
-          $("invites").classList.contains("active")) loadContacts();
+          $("invites").classList.contains("active") ||
+          $("notifications").classList.contains("active")) loadContacts();
     };
     channel = client.channel("ezen")
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
