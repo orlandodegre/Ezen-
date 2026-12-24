@@ -1,46 +1,2097 @@
--- PROFILS : nombre d'amis et meilleur badge de flamme (acquis pour toujours)
-create table if not exists public.best_streaks (
-  user_id uuid primary key references public.profiles(id) on delete cascade,
-  days int not null
-);
-alter table public.best_streaks enable row level security;
-revoke all on public.best_streaks from anon, authenticated;
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07061a">
+<title>EZEN - Connectés autrement</title>
 
-create or replace function public.profile_stats(target uuid)
-returns table (friends int, best int)
-language plpgsql security definer set search_path = '' as $$
-declare record_days int;
-begin
-  -- visible seulement pour soi-même et ses contacts acceptés
-  if auth.uid() is null or (target <> auth.uid() and not exists (
-      select 1 from public.friendships f where f.status = 'accepted' and (
-        (f.requester_id = auth.uid() and f.addressee_id = target) or
-        (f.addressee_id = auth.uid() and f.requester_id = target))))
-  then return; end if;
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
 
-  with d as (
-    select case when m.sender_id = target then m.recipient_id else m.sender_id end as other,
-           (m.created_at at time zone 'UTC')::date as day
-    from public.messages m
-    where m.group_id is null and target in (m.sender_id, m.recipient_id)
-    group by 1, 2
-    having bool_or(m.sender_id = target) and bool_or(m.sender_id <> target)
-  ), g as (
-    select other, day, day - (row_number() over (partition by other order by day))::int as serie
-    from d
-  )
-  select coalesce(max(n), 0) into record_days
-  from (select count(*)::int as n from g group by other, serie) series;
+body {
+  background: #07061a;
+  color: white;
+  min-height: 100vh;
+}
 
-  insert into public.best_streaks as b (user_id, days) values (target, record_days)
-  on conflict (user_id) do update set days = greatest(b.days, excluded.days)
-  returning b.days into record_days;
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  border-bottom: 1px solid #252a3e;
+}
 
-  return query select
-    (select count(*)::int from public.friendships f
-     where f.status = 'accepted' and target in (f.requester_id, f.addressee_id)),
-    record_days;
-end;
-$$;
-revoke all on function public.profile_stats(uuid) from public, anon;
-grant execute on function public.profile_stats(uuid) to authenticated;
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #8c79ff;
+}
+
+header span {
+  color: #aaa;
+  font-size: 13px;
+}
+
+main {
+  width: 100%;
+  max-width: 480px;
+  margin: 55px auto;
+  padding: 20px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.home {
+  text-align: center;
+  padding-top: 35px;
+}
+
+.home h1 {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.home h1 span {
+  color: #8c79ff;
+}
+
+.home p {
+  color: #a8adbf;
+  line-height: 1.7;
+  margin-bottom: 35px;
+}
+
+h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #a8adbf;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #806cff;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-bottom: 13px;
+}
+
+button:hover {
+  opacity: .9;
+}
+
+button.secondary {
+  background: #252a3e;
+  border: 1px solid #414760;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid #343a50;
+  background: #1b2031;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #8c79ff;
+}
+
+a {
+  color: #a99cff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.links {
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+  margin-top: 15px;
+  line-height: 2;
+}
+
+.message {
+  display: none;
+  padding: 13px;
+  border-radius: 10px;
+  background: #252a3e;
+  color: #d8d2ff;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.message.show {
+  display: block;
+}
+
+.welcome-card {
+  background: #1b2031;
+  border: 1px solid #343a50;
+  border-radius: 18px;
+  padding: 25px;
+  margin-top: 25px;
+}
+
+.welcome-card p {
+  color: #a8adbf;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  color: #73798e;
+  font-size: 12px;
+  padding: 30px 15px;
+}
+textarea {
+  width: 100%; padding: 15px; margin-bottom: 14px; border-radius: 10px;
+  border: 1px solid #343a50; background: #1b2031; color: white;
+  font-size: 16px; resize: none;
+}
+input { font-size: 16px; }
+.member { text-align: left; background: #1b2031; border: 1px solid #343a50; }
+.member small { display: block; color: #a8adbf; font-weight: normal; margin-top: 4px; }
+#chatList { height: 50vh; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 8px; margin: 12px 0; }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; line-height: 1.4;
+  white-space: pre-wrap; overflow-wrap: anywhere; background: #252a3e;
+  align-self: flex-start; }
+.bubble.mine { background: #806cff; align-self: flex-end; }
+#chatForm { display: flex; gap: 8px; }
+#chatForm input { flex: 1; min-width: 0; margin: 0; }
+#chatForm button { width: auto; margin: 0; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; flex: none;
+  background: #806cff; display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; font-weight: bold; color: white; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.big { width: 96px; height: 96px; font-size: 36px; display: flex; margin: 0 auto 14px; }
+.member { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+  margin-bottom: 10px; cursor: pointer; }
+.member .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.member button { width: auto; margin: 0; padding: 10px 12px; }
+.codebox { text-align: center; margin-bottom: 18px; }
+.codebox strong { display: block; font-size: 26px; letter-spacing: 3px; margin: 8px 0 12px;
+  user-select: all; }
+/* DESIGN EZEN */
+body { background: radial-gradient(120% 45% at 100% 0, #24125c 0, transparent 70%), #07061a; }
+body.app header, body.app footer { display: none; }
+body.app main { margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px 110px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.top .logo { font-size: 36px; }
+.top small { color: #a9a4cc; }
+.round { width: 46px; height: 46px; border-radius: 50%; padding: 0; margin: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+#search { border-radius: 24px; }
+.member { background: #131128; border: 1px solid #211d42; border-radius: 18px; }
+.member .avatar { width: 58px; height: 58px; }
+.member small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member .info { font-weight: bold; }
+.meta { text-align: right; font-size: 12px; color: #a9a4cc; }
+.badge { display: inline-block; min-width: 24px; padding: 4px 7px; margin-top: 6px; border-radius: 12px;
+  background: #6c3bff; color: white; font-weight: bold; text-align: center; }
+.dot { position: relative; flex: none; }
+.dot.on::after { content: ""; position: absolute; right: 0; bottom: 0; width: 13px; height: 13px;
+  border-radius: 50%; background: #2ee62e; border: 2px solid #07061a; }
+nav { display: none; position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: auto;
+  background: #141130; border-radius: 24px 24px 0 0; justify-content: space-around; align-items: center;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+nav.show { display: flex; }
+nav button { background: none; width: auto; margin: 0; padding: 6px; font-size: 11px; color: #bdb4ff; }
+nav button b { display: block; font-size: 22px; }
+nav button.round { background: #6c3bff; color: white; font-size: 28px; }
+#chat.active { display: flex; flex-direction: column; position: fixed; inset: 0; max-width: 480px;
+  margin: auto; background: #07061a; height: 100dvh;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+.chathead { display: flex; align-items: center; gap: 12px; }
+.chathead > a { font-size: 34px; }
+.chathead .who { flex: 1; min-width: 0; }
+.chathead h2 { font-size: 20px; margin: 0; }
+.chathead small { color: #a9a4cc; }
+#chatList { flex: 1; height: auto; min-height: 0; }
+.day { align-self: center; font-size: 13px; color: #d5ceff; border: 1px solid #262046;
+  border-radius: 20px; padding: 6px 16px; }
+.bubble { background: #17142e; border-radius: 20px 20px 20px 4px; }
+.bubble.mine { background: #5b22e0; border-radius: 20px 20px 4px 20px; }
+.bubble time { font-size: 11px; color: #b9b0e8; margin-left: 10px; white-space: nowrap; }
+.bubble img { display: block; width: 220px; max-width: 100%; min-height: 120px; border-radius: 12px;
+  object-fit: cover; margin-bottom: 4px; }
+#chatForm input { border-radius: 26px; }
+#chatForm button.round { width: 50px; height: 50px; padding: 0; align-self: center; }
+#chatMessage { margin-bottom: 8px; }
+/* BARRE DU BAS ET BARRE D'ÉCRITURE */
+nav { background: linear-gradient(#1b1640, #0e0b24); border-top: 1px solid #2b2458; align-items: flex-end; }
+nav button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px;
+  font-weight: normal; color: #a9a0e0; border-radius: 0; border-bottom: 3px solid transparent; position: relative; }
+nav button.on { color: #9b7bff; border-bottom-color: #7c4dff; }
+nav button.plus { min-width: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 0;
+  justify-content: center; align-self: center; background: #6c3bff; color: white; box-shadow: 0 0 18px #6c3bff88; }
+nav button.alert::after { content: ""; position: absolute; top: 4px; right: 20px; width: 10px; height: 10px;
+  border-radius: 50%; background: #ff3040; }
+#chat.active { background: radial-gradient(90% 22% at 0 100%, #25135e 0, transparent 70%),
+  radial-gradient(90% 20% at 100% 92%, #1d1050 0, transparent 70%), #07061a; }
+#chatForm { align-items: center; gap: 10px; }
+.composer { flex: 1; min-width: 0; display: flex; align-items: center; background: #15122e;
+  border: 1px solid #2b2650; border-radius: 30px; padding: 4px 6px; }
+#chatForm .composer input { flex: 1; min-width: 0; margin: 0; background: none; border: 0; padding: 12px 8px; }
+#chatForm button { flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: none; color: #8f6bff; }
+#chatForm #sendButton { width: 54px; height: 54px; background: #7446ff; color: white; }
+#emojiPanel { display: grid; grid-template-columns: repeat(10, 1fr); margin-bottom: 8px; }
+#emojiPanel[hidden] { display: none; }
+#emojiPanel button { background: none; padding: 6px 0; margin: 0; font-size: 22px; }
+.flame { color: #ffd45a; font-weight: bold; font-size: 14px; margin-right: 8px; }
+  border: 1px solid #5b2fd0; border-radius: 30px; background: linear-gradient(90deg, #15102f, #2a1270); }
+/* FLAMME COMPACTE, ESPACEMENT, RÉPONSES, RÉACTIONS */
+#chatList { gap: 16px; padding: 4px 0; }
+.bubble { position: relative; flex: none; cursor: pointer; }
+.bubble.reacted { margin-bottom: 12px; }
+.reacts { position: absolute; bottom: -15px; left: 10px; background: #221d42; border: 1px solid #07061a;
+  border-radius: 14px; padding: 2px 8px; font-size: 14px; white-space: nowrap; }
+.mine .reacts { left: auto; right: 10px; }
+.quote { border-left: 3px solid #c3b2ff; background: #0004; border-radius: 8px; padding: 6px 9px;
+  margin-bottom: 6px; font-size: 13px; }
+.quote b { display: block; font-size: 12px; color: #d6caff; }
+.quote div { max-height: 38px; overflow: hidden; }
+#replyBar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#replyBar[hidden], #sheet[hidden] { display: none; }
+#replyBar .quote { flex: 1; min-width: 0; margin: 0; background: #17142e; }
+#replyBar button { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #252a3e; }
+#sheet { position: fixed; inset: 0; z-index: 10; background: #0009; display: flex; align-items: flex-end; }
+#sheet > div { width: 100%; max-width: 480px; margin: auto auto 0; background: #17142e;
+  border-radius: 24px 24px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+#sheetEmojis { display: flex; justify-content: space-between; margin-bottom: 14px; }
+#sheetEmojis button { width: 46px; height: 46px; margin: 0; padding: 0; border-radius: 50%;
+  background: none; font-size: 26px; }
+#sheetEmojis button.on { background: #5b22e0; }
+#chatForm button { width: 40px; }
+audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
+.sender { display: block; font-size: 12px; font-weight: bold; color: #c3b2ff; margin-bottom: 3px; }
+#recordBar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#recordBar[hidden] { display: none; }
+#recordBar i { width: 12px; height: 12px; border-radius: 50%; background: #ff3040; }
+#recordBar span { flex: 1; }
+#recordBar button { width: auto; margin: 0; padding: 10px 14px; }
+.pick { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px;
+  background: #131128; border-radius: 14px; }
+.pick input { width: 22px; height: 22px; margin: 0; }
+#storyRow { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+#storyRow button { flex: none; width: 74px; margin: 0; padding: 0; background: none; font-size: 12px;
+  font-weight: normal; color: #d5ceff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#storyRow .avatar { display: flex; width: 68px; height: 68px; margin: 0 auto 6px; font-size: 26px;
+  border: 3px solid #7c4dff; }
+#storyRow .add { background: #15122e; border: 1px solid #2b2650; font-size: 30px; }
+#viewer { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column;
+  padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+#viewer[hidden], #viewerDelete[hidden] { display: none; }
+#storyProgress { height: 3px; background: #ffffff33; border-radius: 3px; overflow: hidden; }
+#storyProgress i { display: block; height: 100%; width: 0; background: white; }
+#viewerHead { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+#viewerHead strong { flex: 1; }
+#viewerHead button { width: auto; margin: 0; padding: 8px 12px; background: #252a3e; }
+#viewerImage { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+/* ANIMATIONS */
+.fire { position: relative; display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+.fire svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 4px var(--fire));
+  transform-origin: 50% 100%; animation: flicker 1.8s ease-in-out infinite; }
+.fire .out { fill: var(--fire); }
+.fire .in { fill: var(--core); animation: core 1.1s ease-in-out infinite alternate; }
+.fire b { display: none; position: absolute; width: .09em; height: .09em; border-radius: 50%;
+  background: var(--core); box-shadow: 0 0 .1em var(--fire); animation: spark 2s linear infinite; }
+.fire b:nth-of-type(1) { left: 5%; top: 55%; }
+.fire b:nth-of-type(2) { right: 2%; top: 45%; animation-delay: .7s; }
+.fire b:nth-of-type(3) { left: 70%; top: 15%; animation-delay: 1.3s; }
+.fire.t60 b, .fire.t100 b, .fire.t365 b { display: block; }
+.fire.t100 svg { animation: flicker 1.4s ease-in-out infinite, aura 2s ease-in-out infinite; }
+.fire.t365 svg { animation: flicker 1.6s ease-in-out infinite, aura 1.6s ease-in-out infinite; }
+.fire.t365 .out { stroke: #fff; stroke-width: .7; }
+.nameline { display: flex; align-items: center; gap: 8px; }
+.nameline h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chatForm ~ * #flameChip, .chathead #flameChip { width: auto; margin: 0; padding: 4px 10px; flex: none;
+  border-radius: 20px; background: #1b1640; font-size: 15px; color: #ffd45a; }
+.chathead #flameChip[hidden], .overlay[hidden] { display: none; }
+.overlay { position: fixed; inset: 0; z-index: 15; background: #000b; display: flex;
+  align-items: center; justify-content: center; padding: 24px; }
+.card { width: 100%; max-width: 340px; background: #15122e; border: 1px solid #3a2f75; border-radius: 26px;
+  padding: 24px 20px; text-align: center; animation: pop .25s ease; }
+.card p { color: #b9b0e8; margin-top: 10px; line-height: 1.4; }
+#flameBig, #partyFlame { font-size: 90px; line-height: 1.2; }
+.progress { height: 10px; margin: 16px 0; border-radius: 10px; background: #2b2650; overflow: hidden; }
+.progress i { display: block; height: 100%; }
+#party .card { box-shadow: 0 0 60px var(--fire); }
+#partyFlame { animation: shine 1.2s ease-in-out 4; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-1deg); } 50% { transform: scale(.97, 1.05) rotate(1.5deg); } }
+@keyframes core { to { opacity: .65; } }
+@keyframes aura { 50% { filter: drop-shadow(0 0 10px var(--fire)) drop-shadow(0 0 4px var(--core)); } }
+@keyframes spark { from { opacity: 1; } to { opacity: 0; transform: translateY(-.55em); } }
+@keyframes shine { 50% { transform: scale(1.18); filter: brightness(1.35); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+.page.active { animation: appear .25s ease; }
+.bubble.new { animation: pop .25s ease; }
+#sheet > div { animation: pop .2s ease; }
+.reacts { animation: pop .2s ease; }
+nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; }
+  #storyProgress i { transition: width 5s linear !important; } }
+/* NOUVEAU STYLE : accueil, connexion, profil, ajouter, notifications */
+header { display: none; }
+main { margin: 0 auto; padding: calc(30px + env(safe-area-inset-top)) 20px 20px; }
+input, textarea { border-radius: 16px; background: #15122e; border-color: #2b2650; }
+button { border-radius: 16px; background: linear-gradient(135deg, #8b5cff, #5b2be0); }
+button.secondary { background: #17142e; border: 1px solid #2f2960; }
+button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8px; }
+.home { padding-top: 8vh; }
+.hero { font-size: 72px; font-weight: 900; letter-spacing: 4px; margin-bottom: 18px;
+  background: linear-gradient(135deg, #d0c2ff, #7c4dff); -webkit-background-clip: text;
+  background-clip: text; color: transparent; filter: drop-shadow(0 0 22px #6c3bff88); }
+.hero span { color: inherit; }
+.home h1 { font-size: 28px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 40px; }
+.chips span { padding: 8px 14px; font-size: 13px; color: #d5ceff; border: 1px solid #2f2960;
+  border-radius: 20px; background: #15122e; }
+.auth .brand { text-align: center; font-size: 40px; font-weight: 900; letter-spacing: 3px; color: #9b7bff;
+  margin: 4vh 0 24px; text-shadow: 0 0 24px #6c3bff; }
+.auth h2, .auth .subtitle { text-align: center; }
+.panel { background: #131128; border: 1px solid #241f48; border-radius: 22px; padding: 18px; margin-bottom: 16px; }
+.panel.center { text-align: center; color: #b9b0e8; }
+#profile h2, #notifications h2 { margin-bottom: 16px; }
+#profile label { display: block; font-size: 13px; color: #b9b0e8; margin: 0 0 6px 4px; }
+#profileAvatar.big { width: 120px; height: 120px; font-size: 44px; border: 4px solid #7c4dff;
+  box-shadow: 0 0 28px #6c3bff77; margin-bottom: 8px; }
+.codebox small { display: block; color: #a9a4cc; margin-bottom: 14px; }
+.codebox strong { color: #c9b8ff; }
+.title { display: flex; align-items: center; gap: 14px; font-weight: bold; margin-bottom: 16px; }
+.title i { width: 48px; height: 48px; flex: none; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; background: #2a1d66; color: #c3b2ff; }
+.title i svg { width: 26px; height: 26px; }
+.title small { display: block; font-weight: normal; color: #a9a4cc; margin-top: 3px; }
+#invites .message { margin: 0 0 8px; }
+#invites button.link { width: 100%; }
+#inviteList .member { flex-wrap: wrap; }
+#inviteList .member small { white-space: normal; }
+#inviteList .member .info { min-width: 120px; }
+/* LISTE COMPACTE, VIDÉOS, VUES */
+#memberList .member { padding: 8px 12px; margin-bottom: 7px; border-radius: 14px; gap: 10px; font-size: 14px; }
+#memberList .member .avatar { width: 42px; height: 42px; font-size: 17px; }
+#memberList .member small { margin-top: 2px; font-size: 12px; }
+#memberList .dot.on::after { width: 9px; height: 9px; }
+#storyRow { gap: 10px; margin-bottom: 10px; }
+#storyRow button { width: 62px; font-size: 11px; }
+#storyRow .avatar { width: 52px; height: 52px; font-size: 20px; border-width: 2px; }
+#search { padding: 11px 16px; margin-bottom: 10px; }
+.bubble video { display: block; width: 230px; max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 4px; }
+#viewerVideo { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+#viewerImage[hidden], #viewerVideo[hidden], #viewerSound[hidden], #viewerViews[hidden], #viewsList[hidden] { display: none; }
+#viewerSound, #viewerViews { margin: 8px auto 0; width: auto; padding: 9px 18px; background: #252a3e; }
+#viewsList { max-height: 40vh; overflow-y: auto; margin-top: 8px; padding: 8px 12px; border-radius: 16px; background: #15122e; }
+#viewsList div { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+#viewsList .avatar { width: 34px; height: 34px; }
+#viewsList strong { flex: 1; }
+#viewsList small { color: #a9a4cc; }
+/* PROFILS ET BADGES */
+.center-text { text-align: center; }
+#friendAvatar.big { width: 112px; height: 112px; font-size: 44px; border: 4px solid #7c4dff;
+  box-shadow: 0 0 28px #6c3bff77; }
+#friendName { overflow-wrap: anywhere; }
+#friendBio { margin-bottom: 12px; overflow-wrap: anywhere; }
+.count { display: inline-block; padding: 8px 22px; margin-bottom: 16px; border-radius: 20px;
+  background: #15122e; border: 1px solid #2f2960; }
+.count[hidden], #friendFlame[hidden] { display: none; }
+.panel h3 { font-size: 13px; color: #a9a4cc; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.flamerow { display: flex; align-items: center; gap: 14px; }
+.flamerow #flameBig { font-size: 52px; line-height: 1.2; }
+.flamerow strong { display: block; font-size: 19px; }
+.flamerow small, #flameNext { color: #a9a4cc; font-size: 13px; }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; text-align: center; }
+.badges .fire { font-size: 38px; }
+.badges small { display: block; font-weight: bold; margin-top: 4px; }
+.badges em { display: block; font-style: normal; font-size: 11px; color: #a9a4cc; }
+.badges .off { opacity: .35; }
+.badges .off .fire { filter: grayscale(1); }
+.badges .off .fire * { animation: none; }
+#chatName, #chatDot { cursor: pointer; }
+#friendBack { width: auto; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">EZEN.</div>
+  <span>Connectés autrement.</span>
+</header>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section id="home" class="page active home">
+    <div class="hero">EZEN<span>.</span></div>
+    <h1>Connectés autrement</h1>
+    <p>Discute, partage tes moments et garde la flamme avec tes proches.</p>
+    <div class="chips"><span>Discussions privées</span><span>Stories</span><span>Flammes</span></div>
+    <button id="goSignup">Créer un compte</button>
+    <button class="secondary" id="goLogin">Se connecter</button>
+  </section>
+
+  <!-- INSCRIPTION -->
+  <section id="signup" class="page auth">
+    <div class="brand">EZEN.</div>
+    <h2>Créer un compte</h2>
+    <p class="subtitle">Rejoins la communauté EZEN.</p>
+
+    <div id="signupMessage" class="message"></div>
+
+    <form id="signupForm">
+      <input id="signupUsername" type="text"
+        placeholder="Ton pseudo" required maxlength="30">
+
+      <input id="signupEmail" type="email"
+        placeholder="Adresse e-mail" required>
+
+      <input id="signupPassword" type="password"
+        placeholder="Mot de passe (6 caractères minimum)"
+        minlength="6" required>
+
+      <input id="signupConfirm" type="password"
+        placeholder="Confirmer le mot de passe"
+        minlength="6" required>
+
+      <button type="submit" id="signupButton">
+        Créer mon compte
+      </button>
+    </form>
+
+    <div class="links">
+      Déjà membre ? <a id="signupToLogin">Se connecter</a><br>
+      <a id="signupToHome">Retour à l'accueil</a>
+    </div>
+  </section>
+
+  <!-- CONNEXION -->
+  <section id="login" class="page auth">
+    <div class="brand">EZEN.</div>
+    <h2>Content de te revoir !</h2>
+    <p class="subtitle">Connecte-toi à ton compte EZEN.</p>
+
+    <div id="loginMessage" class="message"></div>
+
+    <form id="loginForm">
+      <input id="loginEmail" type="email"
+        placeholder="Adresse e-mail" required>
+
+      <input id="loginPassword" type="password"
+        placeholder="Mot de passe" required>
+
+      <button type="submit" id="loginButton">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="links">
+      <a id="goReset">Mot de passe oublié ?</a><br>
+      Pas encore de compte ? <a id="loginToSignup">Créer un compte</a><br>
+      <a id="loginToHome">Retour à l'accueil</a>
+    </div>
+  </section>
+
+  <!-- MOT DE PASSE OUBLIE -->
+  <section id="reset" class="page auth">
+    <div class="brand">EZEN.</div>
+    <h2>Mot de passe oublié</h2>
+    <p class="subtitle">
+      Entre ton adresse e-mail pour recevoir un lien de réinitialisation.
+    </p>
+
+    <div id="resetMessage" class="message"></div>
+
+    <form id="resetForm">
+      <input id="resetEmail" type="email"
+        placeholder="Ton adresse e-mail" required>
+
+      <button type="submit" id="resetButton">
+        Envoyer le lien
+      </button>
+    </form>
+
+    <div class="links">
+      <a id="resetToLogin">Retour à la connexion</a>
+    </div>
+  </section>
+
+  <!-- NOUVEAU MOT DE PASSE -->
+  <section id="newpassword" class="page auth">
+    <div class="brand">EZEN.</div>
+    <h2>Nouveau mot de passe</h2>
+    <p class="subtitle">Choisis ton nouveau mot de passe.</p>
+    <div id="newMessage" class="message"></div>
+    <form id="newForm">
+      <input id="newPass" type="password" minlength="6"
+        placeholder="Nouveau mot de passe (6 caractères minimum)" required>
+      <button type="submit" id="newButton">Enregistrer</button>
+    </form>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profile" class="page">
+    <h2>Mon profil</h2>
+    <div class="panel center">
+      <div id="profileAvatar" class="avatar big"></div>
+      <span class="count" id="myCount" hidden></span>
+      <button type="button" class="link" id="photoButton">Changer ma photo</button>
+      <input id="photoInput" type="file" accept="image/*" hidden>
+    </div>
+    <div id="profileMessage" class="message"></div>
+    <form id="profileForm" class="panel">
+      <label for="profileUsername">Pseudo</label>
+      <input id="profileUsername" type="text" placeholder="Ton pseudo" required maxlength="30">
+      <label for="profileBio">Bio</label>
+      <textarea id="profileBio" rows="3" maxlength="160" placeholder="Parle un peu de toi"></textarea>
+      <button type="submit">Enregistrer</button>
+    </form>
+    <div class="panel"><h3>Mes badges</h3><div class="badges" id="myBadges"></div></div>
+    <div class="panel codebox">Mon code
+      <strong id="myCode">…</strong>
+      <small>Donne-le à un ami pour qu'il t'ajoute.</small>
+      <button type="button" class="secondary" id="copyCode">Copier mon code</button>
+    </div>
+    <button class="secondary" id="logoutButton">Se déconnecter</button>
+  </section>
+
+  <!-- DISCUSSIONS -->
+  <section id="members" class="page">
+    <div class="top">
+      <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
+      <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
+    </div>
+    <div id="storyRow"></div>
+    <input id="storyFile" type="file" accept="image/*,video/*" hidden>
+    <input id="search" type="search" placeholder="Rechercher une discussion...">
+    <div id="membersMessage" class="message"></div>
+    <div id="memberList"></div>
+  </section>
+
+  <!-- PROFIL D'UN AMI -->
+  <section id="friendprofile" class="page">
+    <button type="button" class="link" id="friendBack">‹ Retour</button>
+    <div class="center-text">
+      <div id="friendAvatar" class="avatar big"></div>
+      <h2 id="friendName"></h2>
+      <p id="friendBio" class="subtitle"></p>
+      <span class="count" id="friendCount" hidden></span>
+    </div>
+    <div id="friendMessage" class="message"></div>
+    <div class="panel" id="friendFlame" hidden>
+      <h3>Votre flamme</h3>
+      <div class="flamerow"><span id="flameBig"></span>
+        <div><strong id="flameTitle"></strong><small id="flameStart"></small></div></div>
+      <div class="progress"><i id="flameProgress"></i></div>
+      <p id="flameNext"></p>
+    </div>
+    <div class="panel"><h3 id="badgesTitle">Badges</h3><div class="badges" id="friendBadges"></div></div>
+    <button type="button" id="friendWrite">Envoyer un message</button>
+  </section>
+
+  <!-- AJOUTER -->
+  <section id="invites" class="page">
+    <h2>Ajouter</h2>
+    <p class="subtitle">Que veux-tu faire ?</p>
+    <div class="panel">
+      <div class="title"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M19 8v6M16 11h6"/></svg></i><div>Ajouter un ami<small>Avec son code personnel</small></div></div>
+      <form id="inviteForm">
+        <input id="inviteInput" type="text" placeholder="Code de ton ami" required
+          maxlength="12" autocapitalize="off" autocomplete="off">
+        <button type="submit">Envoyer l'invitation</button>
+      </form>
+      <div id="invitesMessage" class="message"></div>
+      <button type="button" class="link" data-go="profile">Voir mon code</button>
+    </div>
+    <div class="panel">
+      <div class="title"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.800 3.5 5.5"/></svg></i><div>Créer un groupe<small>Avec tes contacts</small></div></div>
+      <button type="button" class="secondary" id="newGroupButton">Créer un groupe</button>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="notifications" class="page">
+    <h2>Notifications</h2>
+    <p class="subtitle">Tes invitations.</p>
+    <div id="notifMessage" class="message"></div>
+    <div id="inviteList"></div>
+  </section>
+
+  <!-- NOUVEAU GROUPE -->
+  <section id="newgroup" class="page">
+    <h2>Nouveau groupe</h2>
+    <p class="subtitle">Choisis les contacts à ajouter.</p>
+    <div id="groupMessage" class="message"></div>
+    <form id="groupForm">
+      <input id="groupName" type="text" maxlength="40" placeholder="Nom du groupe" required>
+      <div id="groupContacts"></div>
+      <button type="submit">Créer le groupe</button>
+    </form>
+    <div class="links"><a id="groupCancel">Retour</a></div>
+  </section>
+
+  <!-- INFOS DU GROUPE -->
+  <section id="groupinfo" class="page">
+    <h2 id="infoName"></h2>
+    <p class="subtitle">Membres du groupe</p>
+    <div id="infoMessage" class="message"></div>
+    <div id="infoMembers"></div>
+    <div id="infoAdd"></div>
+    <button type="button" class="secondary" id="leaveGroup"></button>
+    <div class="links"><a id="infoBack">Retour à la discussion</a></div>
+  </section>
+
+  <!-- DISCUSSION -->
+  <section id="chat" class="page">
+    <div class="chathead">
+      <a id="chatBack" aria-label="Retour">‹</a>
+      <div id="chatDot" class="dot"><div id="chatAvatar" class="avatar"></div></div>
+      <div class="who"><div class="nameline"><h2 id="chatName"></h2>
+        <button type="button" id="flameChip" hidden></button></div><small id="chatStatus"></small></div>
+      <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
+    </div>
+    
+    <div id="chatList"></div>
+    <div id="chatMessage" class="message"></div>
+    <div id="recordBar" hidden><i></i><span id="recordTime">0:00</span>
+      <button type="button" class="secondary" id="recordCancel">Annuler</button>
+      <button type="button" id="recordSend">Envoyer</button></div>
+    <div id="replyBar" hidden><div class="quote" id="replyQuote"></div>
+      <button type="button" id="replyCancel" aria-label="Annuler la réponse">✕</button></div>
+    <form id="chatForm">
+      <div class="composer">
+        <button type="button" id="chatPhoto" aria-label="Envoyer une photo ou une vidéo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
+        <input id="chatFile" type="file" accept="image/*,video/*" hidden>
+        <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
+        <button type="button" id="emojiButton" aria-label="Emojis"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+        <button type="button" id="micButton" aria-label="Message vocal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <button type="submit" id="sendButton" aria-label="Envoyer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8z M6 12h7" /></svg></button>
+    </form>
+  </section>
+
+  <div id="sheet" hidden><div>
+    <div id="sheetEmojis"></div>
+    <button type="button" id="sheetReply">Répondre</button>
+    <button type="button" class="secondary" id="sheetPhoto">Voir la photo</button>
+    <button type="button" class="secondary" id="sheetClose">Fermer</button>
+  </div></div>
+
+  <div id="viewer" hidden>
+    <div id="storyProgress"><i></i></div>
+    <div id="viewerHead"><strong id="viewerName"></strong>
+      <button type="button" id="viewerDelete">Supprimer</button>
+      <button type="button" id="viewerClose" aria-label="Fermer">✕</button></div>
+    <img id="viewerImage" alt="Story">
+    <video id="viewerVideo" playsinline hidden></video>
+    <button type="button" id="viewerSound" hidden></button>
+    <button type="button" id="viewerViews" hidden></button>
+    <div id="viewsList" hidden></div>
+  </div>
+
+  <div id="party" class="overlay" hidden><div class="card">
+    <div id="partyFlame"></div>
+    <h3 id="partyText"></h3>
+    <p id="partyName"></p>
+  </div></div>
+
+  <nav id="nav">
+    <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
+    <button class="plus" data-go="invites" aria-label="Ajouter un contact"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-go="notifications" id="notifButton"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
+    <button data-go="profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg><span>Profil</span></button>
+  </nav>
+
+</main>
+
+<footer>
+  © 2026 EZEN - Connectés autrement.
+</footer>
+
+<!-- NAVIGATION : marche même si Supabase ne se charge pas -->
+<script>
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(name).classList.add("active");
+  window.scrollTo(0, 0);
+  document.querySelectorAll("#nav button:not(.plus)").forEach(b =>
+    b.classList.toggle("on", b.dataset.go === name));
+  const inApp = ["members", "invites", "notifications", "profile", "chat", "newgroup", "groupinfo", "friendprofile"].includes(name);
+  document.body.classList.toggle("app", inApp);
+  document.getElementById("nav")?.classList.toggle("show", inApp && !["chat", "newgroup", "groupinfo", "friendprofile"].includes(name));
+}
+
+const links = {
+  goSignup: "signup", goLogin: "login",
+  signupToLogin: "login", signupToHome: "home",
+  loginToSignup: "signup", loginToHome: "home",
+  goReset: "reset", resetToLogin: "login"
+};
+
+Object.entries(links).forEach(([id, page]) => {
+  document.getElementById(id).onclick = () => showPage(page);
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function () {
+  const SUPABASE_URL = "https://brwnqtirvaivluagktph.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyd25xdGlydmFpdmx1YWdrdHBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjEzMjcsImV4cCI6MjExMzUzNzMyN30.PZvKDBrYPXVigJlOv7wjegl8brt96IRKXNm8aIa0dVs";
+
+  const $ = (id) => document.getElementById(id);
+
+  function showMessage(id, text) {
+    $(id).textContent = text;
+    $(id).classList.add("show");
+  }
+
+  function clearMessage(id) {
+    $(id).textContent = "";
+    $(id).classList.remove("show");
+  }
+
+  if (!window.supabase) {
+    ["signupMessage", "loginMessage", "resetMessage"].forEach(id =>
+      showMessage(id, "Service indisponible. Vérifie ta connexion puis recharge la page."));
+    document.querySelectorAll("form").forEach(f =>
+      f.onsubmit = (e) => e.preventDefault());
+    return;
+  }
+
+  // À lire AVANT createClient, qui efface l'adresse
+  let recovering = location.hash.includes("type=recovery");
+  const redirectUrl = location.origin + location.pathname;
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let me = null;       // utilisateur connecté
+  let friend = null;   // membre avec qui je discute
+  let linkId = null;   // lien avec ce contact
+
+  function showDashboard(user) {
+    if (!user) return;
+    me = user;
+    if (recovering) return showPage("newpassword");
+    openMembers();
+    listen();
+    ping();
+  }
+
+  // Présence : visible seulement par les contacts
+  const isOnline = (p) => p.last_seen && Date.now() - new Date(p.last_seen) < 70000;
+  async function ping() {
+    if (!me || document.hidden) return;
+    await client.from("profiles")
+      .update({ last_seen: new Date().toISOString() }).eq("id", me.id).select();
+  }
+  setInterval(async () => {
+    if (!me || document.hidden) return;
+    await ping();
+    if (friend && !friend.group) {
+      const { data } = await client.from("profiles")
+        .select("last_seen").eq("id", friend.id).maybeSingle();
+      if (data && friend) { friend.last_seen = data.last_seen; showStatus(); }
+    } else if ($("members").classList.contains("active")) loadContacts();
+  }, 30000);
+
+  // PHOTOS
+  function setAvatar(box, person) {
+    box.replaceChildren();
+    if (!person.avatar_path) {
+      box.textContent = (person.username || "?").charAt(0).toUpperCase();
+      return;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = client.storage.from("avatars")
+      .getPublicUrl(person.avatar_path).data.publicUrl;
+    box.append(img);
+  }
+
+  // Réduit la photo (supprime aussi les données de localisation)
+  async function jpeg(file, max, square) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      let w = img.naturalWidth, h = img.naturalHeight, x = 0, y = 0;
+      if (square) {
+        const side = Math.min(w, h);
+        x = (w - side) / 2; y = (h - side) / 2; w = h = side;
+      }
+      const scale = Math.min(1, max / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      canvas.getContext("2d").drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+      return await new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.85));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  $("photoButton").onclick = () => $("photoInput").click();
+  $("photoInput").onchange = async () => {
+    const file = $("photoInput").files[0];
+    if (!file) return;
+    $("photoButton").disabled = true;
+    showMessage("profileMessage", "Envoi de la photo...");
+    try {
+      const blob = await jpeg(file, 320, true);
+      const bucket = client.storage.from("avatars");
+      const old = await client.from("profiles")
+        .select("avatar_path").eq("id", me.id).single();
+      const path = `${me.id}/${Date.now()}.jpg`;
+      const up = await bucket.upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const saved = await client.from("profiles")
+        .update({ avatar_path: path }).eq("id", me.id).select().single();
+      if (saved.error) throw saved.error;
+      if (old.data?.avatar_path) await bucket.remove([old.data.avatar_path]);
+      setAvatar($("profileAvatar"), saved.data);
+      showMessage("profileMessage", "Photo enregistrée.");
+    } catch (error) {
+      showMessage("profileMessage", "Erreur : " + error.message);
+    } finally {
+      $("photoButton").disabled = false;
+      $("photoInput").value = "";
+    }
+  };
+
+  // PROFIL
+  async function openProfile() {
+    friend = null;
+    clearMessage("profileMessage");
+    $("profileForm").reset();
+    showPage("profile");
+    const { data, error } = await client.from("profiles")
+      .select("username, bio, avatar_path").eq("id", me.id).single();
+    if (error) return showMessage("profileMessage", "Erreur : " + error.message);
+    $("profileUsername").value = data.username;
+    $("profileBio").value = data.bio;
+    setAvatar($("profileAvatar"), data);
+    showStats(me.id, $("myCount"), $("myBadges"));
+    loadContacts();
+  }
+
+  // FLAMMES : un style par palier
+  const TIERS = [
+    { from: 1,   name: "Flammeto",  main: "#ff7a1a", core: "#ffe36b" },
+    { from: 10,  name: "Flambeur",      main: "#ffb300", core: "#fff1a8" },
+    { from: 30,  name: "Brasier",      main: "#1e8bff", core: "#8ff0ff" },
+    { from: 60,  name: "Volcan",   main: "#a43cff", core: "#ffb3f5" },
+    { from: 100, name: "Légende", main: "#ff2d55", core: "#ff9ad5" },
+    { from: 365, name: "Phénix",   main: "#ffcc33", core: "#ffffff" }
+  ];
+  const tierOf = (days) => TIERS.filter(t => days >= t.from).pop();
+  function flameIcon(days) {
+    const tier = tierOf(days);
+    const box = document.createElement("span");
+    box.className = "fire t" + tier.from;
+    // dessin fixe, aucun texte d'utilisateur
+    box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M12 2c1 4-2 5.500-3.500 8C8 9 7.500 8 7.500 7 5 9.500 4 12 4 14.500a8 7.500 0 0 0 16 0C20 9 15 7 12 2z"/><path class="in" d="M12 12c.5 2-3 3.500-3 6a3 3 0 0 0 6 0c0-2.500-2.500-3.500-3-6z"/></svg><b></b><b></b><b></b>';
+    box.style.setProperty("--fire", tier.main);
+    box.style.setProperty("--core", tier.core);
+    return box;
+  }
+
+  let streak = null, partyTimer = null;   // flamme de la discussion ouverte
+
+  function showChip() {
+    $("flameChip").hidden = !streak;
+    if (streak) $("flameChip").replaceChildren(flameIcon(streak.days), String(streak.days));
+  }
+
+  // PROFILS ET BADGES
+  function showBadges(box, best) {
+    box.replaceChildren(...TIERS.map(tier => {
+      const badge = document.createElement("div");
+      badge.className = best >= tier.from ? "" : "off";
+      const label = document.createElement("small");
+      label.textContent = tier.name;
+      const days = document.createElement("em");
+      days.textContent = tier.from + " j";
+      badge.append(flameIcon(tier.from), label, days);
+      return badge;
+    }));
+  }
+
+  async function showStats(id, count, badges) {
+    const { data, error } = await client.rpc("profile_stats", { target: id });
+    const stats = data?.[0];
+    count.hidden = !stats;
+    showBadges(badges, stats ? stats.best : 0);
+    if (stats) count.textContent = stats.friends + (stats.friends > 1 ? " amis" : " ami");
+    return error;
+  }
+
+  function showFriendFlame(flame) {
+    $("friendFlame").hidden = !flame;
+    if (!flame) return;
+    const tier = tierOf(flame.days);
+    const next = TIERS.find(t => t.from > flame.days);
+    $("flameBig").replaceChildren(flameIcon(flame.days));
+    $("flameTitle").textContent = tier.name + " · " + flame.days + (flame.days > 1 ? " jours" : " jour");
+    $("flameStart").textContent = "Depuis le " + new Date(flame.started).toLocaleDateString("fr-FR",
+      { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    if (next) {
+      const left = next.from - flame.days;
+      $("flameNext").textContent = "Prochain badge : " + next.name + " (encore " + left +
+        (left > 1 ? " jours)" : " jour)");
+    } else {
+      $("flameNext").textContent = "Vous avez le plus haut badge.";
+    }
+    const percent = next ? (flame.days - tier.from) / (next.from - tier.from) * 100 : 100;
+    $("flameProgress").style.width = Math.max(4, percent) + "%";
+    $("flameProgress").style.background = (next || tier).main;
+  }
+
+  let viewed = null;   // profil affiché
+  async function openFriend(person, id, fromChat) {
+    stopRecording(false);
+    resetFlame();
+    friend = null;     // on n'est plus dans la discussion : ne rien marquer comme lu
+    const current = viewed = { person, id, fromChat };
+    setAvatar($("friendAvatar"), person);
+    $("friendName").textContent = person.username;
+    $("friendBio").textContent = person.bio || "";
+    $("badgesTitle").textContent = "Badges de " + person.username;
+    $("friendCount").hidden = $("friendFlame").hidden = true;
+    showBadges($("friendBadges"), 0);
+    clearMessage("friendMessage");
+    showPage("friendprofile");
+    const [flames, fresh] = await Promise.all([
+      client.rpc("streaks"),
+      client.from("profiles").select("id, username, bio, avatar_path, last_seen")
+        .eq("id", person.id).maybeSingle()
+    ]);
+    if (viewed !== current) return;
+    if (fresh.data) {
+      Object.assign(person, fresh.data);
+      $("friendBio").textContent = person.bio || "";
+    }
+    showFriendFlame((flames.data || []).find(f => f.friend_id === person.id));
+    const error = await showStats(person.id, $("friendCount"), $("friendBadges"));
+    if (error && viewed === current) showMessage("friendMessage", "Erreur : " + error.message);
+  }
+
+  const fromChat = () => { if (friend && !friend.group) openFriend(friend, linkId, true); };
+  $("flameChip").onclick = $("chatName").onclick = $("chatDot").onclick = fromChat;
+  $("friendWrite").onclick = () => openChat(viewed.person, viewed.id);
+  $("friendBack").onclick = () =>
+    viewed.fromChat ? openChat(viewed.person, viewed.id) : openMembers();
+
+  // Fête d'un nouveau palier, une seule fois par série
+  const celebrated = new Set();
+  function celebrate() {
+    const tier = tierOf(streak.days);
+    if (tier.from < 10 || streak.days - tier.from > 1) return;
+    const key = ["palier", me.id, friend.id, streak.started, tier.from].join(":");
+    if (celebrated.has(key)) return;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch {}
+    celebrated.add(key);
+    $("partyFlame").replaceChildren(flameIcon(streak.days));
+    $("partyText").textContent = "Vous venez d'atteindre " + tier.from + " jours de flammes !";
+    $("partyName").textContent = tier.name;
+    $("party").style.setProperty("--fire", tier.main);
+    $("party").hidden = false;
+    clearTimeout(partyTimer);
+    partyTimer = setTimeout(() => { $("party").hidden = true; }, 5000);
+  }
+  $("party").onclick = () => { $("party").hidden = true; };
+
+  function resetFlame() {
+    streak = null;
+    clearTimeout(partyTimer);
+    $("party").hidden = $("flameChip").hidden = true;
+  }
+
+  // VIDÉOS
+  const VIDEOS = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+  function checkVideo(file) {
+    if (!VIDEOS[file.type]) throw new Error("format vidéo non pris en charge");
+    if (file.size > 30 * 1024 * 1024) throw new Error("vidéo trop lourde (30 Mo maximum)");
+    return VIDEOS[file.type];
+  }
+
+  // STORIES
+  let storyTurn = 0, queue = [], position = 0, storyTimer = null, author = null;
+
+  async function loadStories() {
+    const turn = ++storyTurn;
+    const [list, links, people] = await Promise.all([
+      client.from("stories").select("*").order("id"),
+      client.from("friendships").select("*").eq("status", "accepted"),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (turn !== storyTurn || !me) return;
+    if (list.error || links.error || people.error) return;
+    const fresh = (x) => Date.now() - new Date(x.created_at) < 86400000;
+    // efface mes stories de plus de 24 h
+    const old = list.data.filter(x => x.user_id === me.id && !fresh(x));
+    if (old.length) {
+      const removed = await client.storage.from("stories").remove(old.map(x => x.path));
+      if (!removed.error) await client.from("stories").delete().in("id", old.map(x => x.id));
+    }
+    if (turn !== storyTurn || !me) return;
+    const contacts = new Set(links.data.map(l =>
+      l.requester_id === me.id ? l.addressee_id : l.requester_id));
+    const circle = (label, inside, run) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.append(inside, label);
+      button.onclick = run;
+      return button;
+    };
+    const plus = document.createElement("span");
+    plus.className = "avatar add";
+    plus.textContent = "+";
+    const items = [circle("Ajouter", plus, () => $("storyFile").click())];
+    const sorted = [...people.data].sort((a, b) => (b.id === me.id) - (a.id === me.id));
+    sorted.forEach(person => {
+      if (person.id !== me.id && !contacts.has(person.id)) return;
+      const theirs = list.data.filter(x => x.user_id === person.id && fresh(x));
+      if (!theirs.length) return;
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      setAvatar(avatar, person);
+      const label = person.id === me.id ? "Ma story" : person.username;
+      items.push(circle(label, avatar, () => openStories(theirs, person, label)));
+    });
+    $("storyRow").replaceChildren(...items);
+  }
+
+  function openStories(list, person, label) {
+    queue = list;
+    position = 0;
+    author = { id: person.id, label };
+    $("viewerDelete").hidden = person.id !== me.id;
+    $("viewer").hidden = false;
+    showStory();
+  }
+
+  function stopMedia() {
+    clearTimeout(storyTimer);
+    const video = $("viewerVideo");
+    video.onended = video.ontimeupdate = null;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    $("viewerImage").onload = null;
+    $("viewerImage").removeAttribute("src");
+    $("viewerImage").hidden = video.hidden = true;
+    $("viewerSound").hidden = $("viewerViews").hidden = $("viewsList").hidden = true;
+  }
+
+  function closeStory() {
+    stopMedia();
+    queue = [];
+    $("viewer").hidden = true;
+  }
+
+  function soundLabel() {
+    $("viewerSound").textContent = $("viewerVideo").muted ? "Activer le son" : "Couper le son";
+  }
+
+  // Qui a vu ma story, et à quelle heure
+  async function loadViews(story) {
+    const [views, people] = await Promise.all([
+      client.from("story_views").select("*").eq("story_id", story.id).order("seen_at"),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (queue[position] !== story || views.error || people.error) return;
+    const byId = new Map(people.data.map(p => [p.id, p]));
+    $("viewerViews").hidden = false;
+    $("viewerViews").textContent = "Vu par " + views.data.length;
+    const rows = views.data.map(view => {
+      const person = byId.get(view.viewer_id) || { username: "Ancien contact" };
+      const line = document.createElement("div");
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      setAvatar(avatar, person);
+      const name = document.createElement("strong");
+      name.textContent = person.username;
+      const when = document.createElement("small");
+      when.textContent = day(view.seen_at) + " à " + hour(view.seen_at);
+      line.append(avatar, name, when);
+      return line;
+    });
+    if (!rows.length) rows.push("Personne pour le moment.");
+    $("viewsList").replaceChildren(...rows);
+  }
+
+  async function showStory() {
+    stopMedia();
+    const story = queue[position];
+    if (!story) return closeStory();
+    const bar = $("storyProgress").firstElementChild;
+    bar.style.transition = "none";
+    bar.style.width = "0";
+    $("viewerName").textContent = author.label + " · " + hour(story.created_at);
+    const { data, error } = await client.storage.from("stories").createSignedUrl(story.path, 3600);
+    if (queue[position] !== story) return;
+    if (error) { closeStory(); return showMessage("membersMessage", "Story indisponible."); }
+    const seen = () => {
+      if (author.id === me.id) loadViews(story);
+      // une deuxième vue est refusée par la base, ce n'est pas grave
+      else client.from("story_views").insert({ story_id: story.id }).then(() => {});
+    };
+    if (/\.(mp4|mov|webm)$/.test(story.path)) {
+      const video = $("viewerVideo");
+      video.hidden = false;
+      video.muted = false;
+      video.src = data.signedUrl;
+      video.ontimeupdate = () => {
+        if (video.duration) bar.style.width = (video.currentTime / video.duration * 100) + "%";
+      };
+      video.onended = nextStory;
+      video.play().catch(() => {   // le téléphone refuse parfois le son automatique
+        video.muted = true;
+        video.play().catch(() => {});
+      }).finally(() => {
+        if (queue[position] !== story) return;
+        $("viewerSound").hidden = false;
+        soundLabel();
+      });
+      video.onplaying = () => { video.onplaying = null; if (queue[position] === story) seen(); };
+    } else {
+      $("viewerImage").hidden = false;
+      // le décompte commence quand la photo est affichée
+      $("viewerImage").onload = () => {
+        if (queue[position] !== story) return;
+        seen();
+        bar.offsetWidth;
+        bar.style.transition = "width 5s linear";
+        bar.style.width = "100%";
+        storyTimer = setTimeout(nextStory, 5000);
+      };
+      $("viewerImage").src = data.signedUrl;
+    }
+  }
+
+  function nextStory() {
+    position++;
+    showStory();
+  }
+
+  $("viewerImage").onclick = $("viewerVideo").onclick = nextStory;
+  $("viewerSound").onclick = () => {
+    $("viewerVideo").muted = !$("viewerVideo").muted;
+    $("viewerVideo").play().catch(() => {});
+    soundLabel();
+  };
+  $("viewerViews").onclick = () => {
+    const list = $("viewsList");
+    list.hidden = !list.hidden;
+    if (!list.hidden) {   // pause pendant la lecture de la liste
+      clearTimeout(storyTimer);
+      $("viewerVideo").pause();
+      const bar = $("storyProgress").firstElementChild;
+      bar.style.width = getComputedStyle(bar).width;
+      bar.style.transition = "none";
+    } else showStory();
+  };
+  $("viewerClose").onclick = closeStory;
+  $("viewerDelete").onclick = async () => {
+    clearTimeout(storyTimer);
+    const story = queue[position];
+    if (!story || !confirm("Supprimer cette story ?")) return showStory();
+    stopMedia();
+    const removed = await client.storage.from("stories").remove([story.path]);
+    const { error } = removed.error ? removed
+      : await client.from("stories").delete().eq("id", story.id);
+    closeStory();
+    if (error) showMessage("membersMessage", "Erreur : " + error.message);
+    loadStories();
+  };
+
+  $("storyFile").onchange = async () => {
+    const file = $("storyFile").files[0];
+    if (!file) return;
+    showMessage("membersMessage", "Publication de la story...");
+    try {
+      let blob = file, type = file.type, extension;
+      if (file.type.startsWith("video/")) {
+        extension = checkVideo(file);
+      } else {
+        blob = await jpeg(file, 1280);
+        type = "image/jpeg";
+        extension = "jpg";
+      }
+      const path = `${me.id}/${Date.now()}.${extension}`;
+      const up = await client.storage.from("stories").upload(path, blob, { contentType: type });
+      if (up.error) throw up.error;
+      const { error } = await client.from("stories").insert({ path });
+      if (error) throw error;
+      showMessage("membersMessage", "Story publiée pour 24 heures.");
+      loadStories();
+    } catch (error) {
+      showMessage("membersMessage", "Erreur : " + error.message);
+    } finally {
+      $("storyFile").value = "";
+    }
+  };
+
+  // CONTACTS ET INVITATIONS
+  const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const day = (d) => {
+    const date = new Date(d), now = new Date();
+    if (date.toDateString() === now.toDateString()) return "Aujourd'hui";
+    now.setDate(now.getDate() - 1);
+    if (date.toDateString() === now.toDateString()) return "Hier";
+    return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  };
+
+  function row(person, note, actions, onClick, meta) {
+    const div = document.createElement("div");
+    div.className = "member";
+    const dot = document.createElement("div");
+    dot.className = "dot" + (isOnline(person) ? " on" : "");
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    setAvatar(avatar, person);
+    dot.append(avatar);
+    const info = document.createElement("div");
+    info.className = "info";
+    info.textContent = person.username;
+    const small = document.createElement("small");
+    small.textContent = note;
+    info.append(small);
+    div.append(dot, info);
+    if (meta) {
+      const box = document.createElement("div");
+      box.className = "meta";
+      box.textContent = meta.time;
+      if (meta.unread) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = meta.unread;
+        box.append(document.createElement("br"), badge);
+      }
+      div.append(box);
+    }
+    actions.forEach(([label, run]) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = async () => {
+        button.disabled = true;
+        const { error } = await run();
+        if (error) showMessage("notifMessage", "Erreur : " + error.message);
+        loadContacts();
+      };
+      div.append(button);
+    });
+    if (onClick) div.onclick = onClick;
+    return div;
+  }
+
+  function filterList() {
+    const text = $("search").value.trim().toLowerCase();
+    [...$("memberList").children].forEach(el => {
+      el.style.display = el.dataset.name.includes(text) ? "" : "none";
+    });
+  }
+  $("search").oninput = filterList;
+
+  let loading = 0;
+  async function loadContacts() {
+    loadStories();
+    const turn = ++loading;
+    const [links, people, code, msgs, fire, groups, members] = await Promise.all([
+      client.from("friendships").select("*"),
+      client.from("profiles").select("id, username, bio, avatar_path, last_seen").neq("id", me.id),
+      client.from("invite_codes").select("code").eq("user_id", me.id).single(),
+      client.from("messages").select("*").order("id", { ascending: false }).limit(500),
+      client.rpc("streaks"),
+      client.from("groups").select("*"),
+      client.from("group_members").select("*").eq("user_id", me.id)
+    ]);
+    if (turn !== loading) return;
+    const error = links.error || people.error || code.error || msgs.error || groups.error || members.error;
+    if (error) return showMessage("membersMessage", "Erreur : " + error.message);
+    $("myCode").textContent = code.data.code;
+    const byId = new Map(people.data.map(p => [p.id, p]));
+    const flames = new Map((fire.data || []).map(f => [f.friend_id, f.days]));
+    const remove = (id) => () => client.from("friendships").delete().eq("id", id);
+    const chats = [], invites = [];
+    let received = 0;
+    links.data.forEach((link) => {
+      const mine = link.requester_id === me.id;
+      const person = byId.get(mine ? link.addressee_id : link.requester_id);
+      if (!person) return;
+      if (link.status === "accepted") {
+        const all = msgs.data.filter(m => !m.group_id && (m.sender_id === person.id || m.recipient_id === person.id));
+        const last = all[0];
+        const unread = all.filter(m => m.sender_id === person.id && !m.read_at).length;
+        const meta = last && {
+          time: day(last.created_at) === "Aujourd'hui" ? hour(last.created_at) : day(last.created_at),
+          unread
+        };
+        const el = row(person, last ? last.content : "Dis bonjour", [],
+          () => openChat(person, link.id), meta);
+        if (flames.has(person.id)) {
+          const flame = document.createElement("span");
+          flame.className = "flame";
+          flame.append(flameIcon(flames.get(person.id)), String(flames.get(person.id)));
+          flame.onclick = (e) => { e.stopPropagation(); openFriend(person, link.id, false); };
+          el.insertBefore(flame, el.querySelector(".meta"));
+        }
+        el.dataset.name = person.username.toLowerCase();
+        chats.push([last ? last.id : 0, el]);
+      } else if (mine) {
+        invites.push(row(person, "Invitation envoyée", [["Annuler", remove(link.id)]]));
+      } else {
+        received++;
+        invites.push(row(person, "T'invite à discuter", [
+          ["Accepter", () => client.from("friendships")
+            .update({ status: "accepted" }).eq("id", link.id)],
+          ["Refuser", remove(link.id)]
+        ]));
+      }
+    });
+    groups.data.forEach((g) => {
+      const all = msgs.data.filter(m => m.group_id === g.id);
+      const last = all[0];
+      const seen = members.data.find(m => m.group_id === g.id)?.last_read_at;
+      const unread = all.filter(m => m.sender_id !== me.id && new Date(m.created_at) > new Date(seen)).length;
+      const meta = last && {
+        time: day(last.created_at) === "Aujourd'hui" ? hour(last.created_at) : day(last.created_at),
+        unread
+      };
+      const el = row({ username: g.name }, last ? last.content : "Nouveau groupe", [],
+        () => openChat(asGroup(g)), meta);
+      el.dataset.name = g.name.toLowerCase();
+      chats.push([last ? last.id : 0, el]);
+    });
+    $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
+    $("inviteList").replaceChildren(...invites);
+    if (!invites.length) {
+      const empty = document.createElement("div");
+      empty.className = "panel center";
+      empty.textContent = "Aucune invitation pour le moment.";
+      $("inviteList").append(empty);
+    }
+    $("notifButton").classList.toggle("alert", received > 0);
+    if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche + pour inviter un ami.");
+    else if ($("membersMessage").textContent.startsWith("Aucune")) clearMessage("membersMessage");
+    filterList();
+  }
+
+  function openMembers() {
+    resetFlame();
+    stopRecording(false);
+    friend = null;
+    showPage("members");
+    clearMessage("membersMessage");
+    loadContacts();
+  }
+
+  function openNotifications() {
+    friend = null;
+    clearMessage("notifMessage");
+    showPage("notifications");
+    loadContacts();
+  }
+
+  function openInvites() {
+    friend = null;
+    clearMessage("invitesMessage");
+    $("inviteForm").reset();
+    showPage("invites");
+    loadContacts();
+  }
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.onclick = () => ({ members: openMembers, invites: openInvites,
+      notifications: openNotifications, profile: openProfile })
+      [button.dataset.go]();
+  });
+  $("addButton").onclick = openInvites;
+
+  $("copyCode").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("myCode").textContent);
+      showMessage("profileMessage", "Code copié.");
+    } catch {
+      showMessage("profileMessage", "Appuie longtemps sur le code pour le copier.");
+    }
+  };
+
+  $("removeContact").onclick = async () => {
+    stopRecording(false);
+    if (friend.group) return openGroupInfo();
+    if (!confirm("Retirer ce contact ?")) return;
+    const { error } = await client.from("friendships").delete().eq("id", linkId);
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    openMembers();
+  };
+
+  // GROUPES
+  const asGroup = (g) => ({ id: g.id, username: g.name, owner_id: g.owner_id, group: true });
+  const names = new Map();   // personnes du groupe ouvert
+
+  async function myContacts() {
+    const [links, people] = await Promise.all([
+      client.from("friendships").select("*").eq("status", "accepted"),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (links.error || people.error) throw (links.error || people.error);
+    const ids = new Set(links.data.map(l => l.requester_id === me.id ? l.addressee_id : l.requester_id));
+    return people.data.filter(p => ids.has(p.id));
+  }
+
+  $("newGroupButton").onclick = async () => {
+    friend = null;
+    clearMessage("groupMessage");
+    $("groupForm").reset();
+    $("groupContacts").replaceChildren();
+    showPage("newgroup");
+    try {
+      const contacts = await myContacts();
+      $("groupContacts").replaceChildren(...contacts.map(person => {
+        const label = document.createElement("label");
+        label.className = "pick";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = person.id;
+        label.append(box, person.username);
+        return label;
+      }));
+      if (!contacts.length) showMessage("groupMessage", "Ajoute d'abord des contacts.");
+    } catch (error) {
+      showMessage("groupMessage", "Erreur : " + error.message);
+    }
+  };
+  $("groupCancel").onclick = openInvites;
+
+  async function openGroupInfo() {
+    const group = friend;
+    clearMessage("infoMessage");
+    $("infoName").textContent = group.username;
+    $("infoMembers").replaceChildren();
+    $("infoAdd").replaceChildren();
+    const owner = group.owner_id === me.id;
+    $("leaveGroup").textContent = owner ? "Supprimer le groupe" : "Quitter le groupe";
+    showPage("groupinfo");
+    const [members, people] = await Promise.all([
+      client.from("group_members").select("user_id").eq("group_id", group.id),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (members.error || people.error)
+      return showMessage("infoMessage", "Erreur : " + (members.error || people.error).message);
+    const inside = new Set(members.data.map(m => m.user_id));
+    const line = (person, label, run) => {
+      const div = document.createElement("div");
+      div.className = "pick";
+      const name = document.createElement("span");
+      name.style.flex = "1";
+      name.textContent = person.id === me.id ? person.username + " (toi)" : person.username;
+      div.append(name);
+      if (label) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.style.cssText = "width:auto;margin:0;padding:8px 12px";
+        button.onclick = async () => {
+          button.disabled = true;
+          const { error } = await run();
+          if (error) return showMessage("infoMessage", "Erreur : " + error.message);
+          openGroupInfo();
+        };
+        div.append(button);
+      }
+      return div;
+    };
+    $("infoMembers").replaceChildren(...people.data.filter(p => inside.has(p.id)).map(p =>
+      line(p, owner && p.id !== me.id ? "Retirer" : null, () =>
+        client.from("group_members").delete().eq("group_id", group.id).eq("user_id", p.id))));
+    if (owner) {
+      const others = (await myContacts()).filter(p => !inside.has(p.id));
+      $("infoAdd").replaceChildren(...others.map(p =>
+        line(p, "Ajouter", () => client.rpc("add_member", { g: group.id, friend: p.id }))));
+    }
+  }
+
+  $("infoBack").onclick = () => openChat(friend);
+  $("leaveGroup").onclick = async () => {
+    const owner = friend.owner_id === me.id;
+    if (!confirm(owner ? "Supprimer le groupe et tous ses messages ?" : "Quitter le groupe ?")) return;
+    const { error } = owner
+      ? await client.from("groups").delete().eq("id", friend.id)
+      : await client.from("group_members").delete().eq("group_id", friend.id).eq("user_id", me.id);
+    if (error) return showMessage("infoMessage", "Erreur : " + error.message);
+    openMembers();
+  };
+
+  // MESSAGES VOCAUX
+  let recorder = null, recordTimer = null;
+  const belongs = (m) => friend && (friend.group
+    ? m.group_id === friend.id
+    : !m.group_id && (m.sender_id === me.id ? m.recipient_id : m.sender_id) === friend.id);
+  const target = (chat) => chat.group ? { group_id: chat.id } : { recipient_id: chat.id };
+
+  async function sendFile(chat, blob, type, extension, column, content) {
+    const path = `${me.id}/${chat.id}/${Date.now()}.${extension}`;
+    const up = await client.storage.from("chat").upload(path, blob, { contentType: type });
+    if (up.error) throw up.error;
+    const { data, error } = await client.from("messages")
+      .insert({ ...target(chat), content, [column]: path,
+        ...(replying && friend === chat && { reply_to: replying }) })
+      .select().single();
+    if (error) throw error;
+    if (friend === chat) { cancelReply(); addBubble(data); }
+  }
+
+  function stopRecording(send) {
+    if (!recorder) return;
+    recorder.send = send;
+    recorder.stop();
+    recorder = null;
+    clearInterval(recordTimer);
+    $("recordBar").hidden = true;
+  }
+
+  let asking = false;
+  $("micButton").onclick = async () => {
+    if (recorder || asking) return;
+    clearMessage("chatMessage");
+    if (!navigator.mediaDevices || !window.MediaRecorder)
+      return showMessage("chatMessage", "Ce navigateur ne permet pas d'enregistrer.");
+    const chat = friend;
+    let stream;
+    asking = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      return showMessage("chatMessage", "Autorise le micro pour enregistrer.");
+    } finally {
+      asking = false;
+    }
+    const stopMic = () => stream.getTracks().forEach(t => t.stop());
+    if (friend !== chat) return stopMic();
+    // mp4 en premier : il se lit aussi sur iPhone
+    const wanted = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm"]
+      .find(t => MediaRecorder.isTypeSupported(t));
+    const current = new MediaRecorder(stream, wanted ? { mimeType: wanted } : undefined);
+    const parts = [];
+    current.ondataavailable = (e) => parts.push(e.data);
+    current.onstop = async () => {
+      stopMic();
+      if (!current.send) return;
+      const type = (current.mimeType || wanted || "audio/mp4").split(";")[0];
+      showMessage("chatMessage", "Envoi du message vocal...");
+      try {
+        await sendFile(chat, new Blob(parts, { type }), type, type.split("/")[1],
+          "audio_path", "Message vocal");
+        clearMessage("chatMessage");
+      } catch (error) {
+        showMessage("chatMessage", "Erreur : " + error.message);
+      }
+    };
+    recorder = current;
+    current.start();
+    let seconds = 0;
+    $("recordTime").textContent = "0:00";
+    $("recordBar").hidden = false;
+    recordTimer = setInterval(() => {
+      seconds++;
+      $("recordTime").textContent =
+        Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+      if (seconds >= 120) stopRecording(true);
+    }, 1000);
+  };
+  $("recordSend").onclick = () => stopRecording(true);
+  $("recordCancel").onclick = () => stopRecording(false);
+
+  // DISCUSSION
+  const signed = new Map();   // liens temporaires des photos
+
+  async function showImage(img, path) {
+    let url = signed.get(path);
+    if (!url) {
+      const { data, error } = await client.storage.from("chat").createSignedUrl(path, 3600);
+      if (error) { img.alt = "Photo indisponible"; return; }
+      url = data.signedUrl;
+      signed.set(path, url);
+    }
+    img.src = img.tagName === "VIDEO" ? url + "#t=0.1" : url;
+  }
+
+  const toBottom = () => { $("chatList").scrollTop = $("chatList").scrollHeight; };
+
+  // RÉPONSES ET RÉACTIONS
+  const loaded = new Map();      // messages affichés
+  const reactions = new Map();   // message -> (personne -> emoji)
+  let replying = null, selected = null;
+
+  function fillQuote(box, id) {
+    const original = loaded.get(id);
+    const who = document.createElement("b");
+    who.textContent = !original ? "Message" : original.sender_id === me.id ? "Toi"
+      : friend.group ? names.get(original.sender_id)?.username || "Membre" : friend.username;
+    const text = document.createElement("div");
+    text.textContent = original ? original.content : "Message plus ancien";
+    box.replaceChildren(who, text);
+  }
+
+  function renderReactions(id) {
+    const bubble = $("chatList").querySelector(`[data-id="${id}"]`);
+    if (!bubble) return;
+    bubble.querySelector(".reacts")?.remove();
+    const all = [...(reactions.get(id)?.values() || [])];
+    bubble.classList.toggle("reacted", all.length > 0);
+    if (!all.length) return;
+    const tag = document.createElement("span");
+    tag.className = "reacts";
+    tag.textContent = [...new Set(all)].join("") + (all.length > 1 ? " " + all.length : "");
+    bubble.append(tag);
+  }
+
+  function setReaction(id, user, emoji) {
+    if (!reactions.has(id)) reactions.set(id, new Map());
+    if (emoji) reactions.get(id).set(user, emoji);
+    else reactions.get(id).delete(user);
+    renderReactions(id);
+  }
+
+  async function loadReactions() {
+    const ids = [...loaded.keys()];
+    if (!ids.length) return;
+    const { data, error } = await client.from("reactions").select("*").in("message_id", ids);
+    if (error) return;
+    reactions.clear();
+    data.forEach(r => setReaction(r.message_id, r.user_id, r.emoji));
+    ids.forEach(renderReactions);
+  }
+
+  async function react(emoji) {
+    const id = selected.id;
+    const old = reactions.get(id)?.get(me.id);
+    $("sheet").hidden = true;
+    const { error } = old === emoji
+      ? await client.from("reactions").delete().eq("message_id", id).eq("user_id", me.id)
+      : await client.from("reactions").upsert({ message_id: id, user_id: me.id, emoji });
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    setReaction(id, me.id, old === emoji ? null : emoji);
+  }
+
+  ["❤️","😂","😮","😢","🔥","👍"].forEach(emoji => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = emoji;
+    button.onclick = () => react(emoji);
+    $("sheetEmojis").append(button);
+  });
+
+  function openSheet(m) {
+    selected = m;
+    [...$("sheetEmojis").children].forEach(b =>
+      b.classList.toggle("on", reactions.get(m.id)?.get(me.id) === b.textContent));
+    $("sheetPhoto").hidden = !m.image_path;
+    $("sheet").hidden = false;
+  }
+
+  function cancelReply() {
+    replying = null;
+    $("replyBar").hidden = true;
+  }
+
+  $("sheetReply").onclick = () => {
+    replying = selected.id;
+    fillQuote($("replyQuote"), replying);
+    $("replyBar").hidden = false;
+    $("sheet").hidden = true;
+    $("chatInput").focus();
+  };
+  $("sheetPhoto").onclick = () => {
+    const url = signed.get(selected.image_path);
+    $("sheet").hidden = true;
+    if (url) window.open(url, "_blank");
+  };
+  $("sheetClose").onclick = () => { $("sheet").hidden = true; };
+  $("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };
+  $("replyCancel").onclick = cancelReply;
+
+  function addBubble(m) {
+    if (!belongs(m)) return;
+    const mine = m.sender_id === me.id;
+    const list = $("chatList");
+    let div = list.querySelector(`[data-id="${m.id}"]`);
+    if (div) {   // déjà affiché : mettre à jour les coches
+      if (mine && m.read_at && !m.group_id) div.querySelector("time").textContent = hour(m.created_at) + " ✓✓";
+      return;
+    }
+    loaded.set(m.id, m);
+    div = document.createElement("div");
+    div.onclick = () => openSheet(m);
+    div.className = "bubble" + (mine ? " mine" : "") +
+      (Date.now() - new Date(m.created_at) < 5000 ? " new" : "");
+    div.dataset.id = m.id;
+    div.dataset.day = day(m.created_at);
+    if (m.group_id && !mine) {
+      const sender = document.createElement("span");
+      sender.className = "sender";
+      sender.textContent = names.get(m.sender_id)?.username || "Membre";
+      div.append(sender);
+    }
+    if (m.reply_to) {
+      const quote = document.createElement("div");
+      quote.className = "quote";
+      fillQuote(quote, m.reply_to);
+      quote.onclick = (e) => {
+        e.stopPropagation();
+        list.querySelector(`[data-id="${m.reply_to}"]`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      div.append(quote);
+    }
+    if (m.image_path) {
+      const img = document.createElement("img");
+      img.alt = "Photo";
+      img.onload = toBottom;
+      showImage(img, m.image_path);
+      div.append(img);
+    } else if (m.video_path) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.onclick = (e) => e.stopPropagation();
+      video.onloadedmetadata = toBottom;
+      showImage(video, m.video_path);
+      div.append(video);
+    } else if (m.audio_path) {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.onclick = (e) => e.stopPropagation();
+      showImage(audio, m.audio_path);
+      div.append(audio);
+    } else {
+      div.append(m.content);
+    }
+    const time = document.createElement("time");
+    time.textContent = hour(m.created_at) + (mine ? (m.read_at ? " ✓✓" : " ✓") : "");
+    div.append(time);
+    const after = [...list.querySelectorAll(".bubble")].find(el => Number(el.dataset.id) > m.id);
+    list.insertBefore(div, after || null);
+    // séparateurs de date
+    list.querySelectorAll(".day").forEach(el => el.remove());
+    let previous = "";
+    list.querySelectorAll(".bubble").forEach(el => {
+      if (el.dataset.day !== previous) {
+        previous = el.dataset.day;
+        const label = document.createElement("span");
+        label.className = "day";
+        label.textContent = previous;
+        list.insertBefore(label, el);
+      }
+    });
+    renderReactions(m.id);
+    toBottom();
+  }
+
+  async function markRead() {
+    if (!friend || document.hidden) return;
+    if (friend.group) await client.rpc("mark_group_read", { g: friend.id });
+    else await client.rpc("mark_read", { other: friend.id });
+  }
+
+  async function loadChat() {
+    const chat = friend, id = chat.id;
+    let query = client.from("messages").select("*");
+    if (chat.group) {
+      const people = await client.from("profiles").select("id, username");
+      (people.data || []).forEach(p => names.set(p.id, p));
+      query = query.eq("group_id", id);
+    } else {
+      query = query.or(`and(sender_id.eq.${me.id},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${me.id})`);
+    }
+    const { data, error } = await query.order("id", { ascending: false }).limit(100);
+    if (friend !== chat) return;
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    data.reverse().forEach(addBubble);
+    loadReactions();
+    markRead();
+    loadFlame();
+  }
+
+  async function loadFlame() {
+    const to = friend;
+    if (!to || to.group) return;
+    const { data } = await client.rpc("streaks");
+    if (friend !== to) return;
+    streak = (data || []).find(f => f.friend_id === to.id) || null;
+    showChip();
+    if (streak) celebrate();
+  }
+
+  function showStatus() {
+    if (friend.group) {
+      $("chatStatus").textContent = "Groupe · touche ⋮ pour les membres";
+      $("chatDot").classList.remove("on");
+      return;
+    }
+    const on = isOnline(friend);
+    $("chatStatus").textContent = on ? "En ligne" : "Hors ligne";
+    $("chatDot").classList.toggle("on", !!on);
+  }
+
+  function openChat(member, id) {
+    friend = member;
+    linkId = id;
+    names.clear();
+    setAvatar($("chatAvatar"), member);
+    clearMessage("chatMessage");
+    $("chatList").replaceChildren();
+    $("chatForm").reset();
+    stopRecording(false);
+    resetFlame();
+    loaded.clear();
+    reactions.clear();
+    cancelReply();
+    $("sheet").hidden = true;
+    $("chatName").textContent = member.username;
+    showStatus();
+    showPage("chat");
+    loadChat();
+  }
+
+  // Le bouton emoji ouvre le clavier du téléphone
+  $("emojiButton").onclick = () => $("chatInput").focus();
+
+  $("chatPhoto").onclick = () => $("chatFile").click();
+  $("chatFile").onchange = async () => {
+    const file = $("chatFile").files[0];
+    const to = friend;
+    if (!file || !to) return;
+    $("chatPhoto").disabled = true;
+    showMessage("chatMessage", "Envoi en cours...");
+    try {
+      if (file.type.startsWith("video/")) {
+        await sendFile(to, file, file.type, checkVideo(file), "video_path", "Vidéo");
+      } else {
+        const blob = await jpeg(file, 1280);
+        await sendFile(to, blob, "image/jpeg", "jpg", "image_path", "Photo");
+      }
+      clearMessage("chatMessage");
+    } catch (error) {
+      showMessage("chatMessage", "Erreur : " + error.message);
+    } finally {
+      $("chatPhoto").disabled = false;
+      $("chatFile").value = "";
+    }
+  };
+
+  let channel = null;
+  function listen() {
+    if (channel) return;
+    const changed = () => {
+      if ($("members").classList.contains("active") ||
+          $("invites").classList.contains("active") ||
+          $("notifications").classList.contains("active")) loadContacts();
+    };
+    channel = client.channel("ezen")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
+        const m = payload.new;
+        if (!m?.id) return;
+        addBubble(m);
+        if (payload.eventType === "INSERT") loadFlame();
+        if (belongs(m) && m.sender_id !== me.id &&
+            (friend.group ? payload.eventType === "INSERT" : !m.read_at)) markRead();
+        changed();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, changed)
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, changed)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, changed)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, (payload) => {
+        const gone = payload.eventType === "DELETE";
+        const r = gone ? payload.old : payload.new;
+        if (loaded.has(r.message_id)) setReaction(r.message_id, r.user_id, gone ? null : r.emoji);
+      })
+      .subscribe();
+  }
+
+  // Au retour sur la page, récupérer ce qui manque
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !me) return;
+    ping();
+    if (friend) loadChat();
+    else if ($("members").classList.contains("active")) loadContacts();
+  });
+
+  $("chatBack").onclick = openMembers;
+
+  function handleForm(formId, messageId, busyText, action) {
+    $(formId).addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage(messageId);
+      const button = $(formId).querySelector('button[type="submit"]');
+      const label = button.textContent;
+      button.disabled = true;
+      if (busyText) button.textContent = busyText;
+      try {
+        await action();
+      } catch (error) {
+        showMessage(messageId, "Erreur : " + error.message);
+      } finally {
+        button.disabled = false;
+        if (busyText) button.textContent = label;
+      }
+    });
+  }
+
+  handleForm("signupForm", "signupMessage", "Création en cours...", async () => {
+    const password = $("signupPassword").value;
+    if (password !== $("signupConfirm").value) {
+      showMessage("signupMessage", "Les deux mots de passe ne correspondent pas.");
+      return;
+    }
+    const { data, error } = await client.auth.signUp({
+      email: $("signupEmail").value.trim(),
+      password,
+      options: {
+        data: { username: $("signupUsername").value.trim() },
+        emailRedirectTo: redirectUrl
+      }
+    });
+    if (error) throw error;
+    $("signupForm").reset();
+    if (data.session) showDashboard(data.user);
+    else showMessage("signupMessage",
+      "Vérifie ta boîte e-mail pour confirmer ton inscription.");
+  });
+
+  handleForm("loginForm", "loginMessage", "Connexion...", async () => {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+    if (error) throw error;
+    $("loginForm").reset();
+    showDashboard(data.user);
+  });
+
+  handleForm("resetForm", "resetMessage", "Envoi...", async () => {
+    const { error } = await client.auth.resetPasswordForEmail(
+      $("resetEmail").value.trim(), { redirectTo: redirectUrl });
+    if (error) throw error;
+    showMessage("resetMessage",
+      "Si cette adresse est associée à un compte, tu recevras un e-mail.");
+  });
+
+  handleForm("newForm", "newMessage", "Enregistrement...", async () => {
+    const { data, error } = await client.auth.updateUser({
+      password: $("newPass").value
+    });
+    if (error) throw error;
+    recovering = false;
+    $("newForm").reset();
+    showDashboard(data.user);
+  });
+
+  handleForm("profileForm", "profileMessage", "Enregistrement...", async () => {
+    const username = $("profileUsername").value.trim();
+    if (!username) throw new Error("le pseudo est vide");
+    const { error } = await client.from("profiles")
+      .update({ username, bio: $("profileBio").value.trim() })
+      .eq("id", me.id).select().single();
+    if (error) throw error;
+    showMessage("profileMessage", "Profil enregistré.");
+  });
+
+  handleForm("chatForm", "chatMessage", "", async () => {
+    const content = $("chatInput").value.trim();
+    if (!content) return;
+    const { data, error } = await client.from("messages")
+      .insert({ ...target(friend), content, ...(replying && { reply_to: replying }) })
+      .select().single();
+    if (error) throw error;
+    $("chatInput").value = "";
+    cancelReply();
+    addBubble(data);
+  });
+
+  handleForm("groupForm", "groupMessage", "Création...", async () => {
+    const members = [...$("groupContacts").querySelectorAll("input:checked")].map(i => i.value);
+    const title = $("groupName").value.trim();
+    if (!title) throw new Error("donne un nom au groupe");
+    if (!members.length) throw new Error("choisis au moins un contact");
+    const { data, error } = await client.rpc("create_group", { title, members });
+    if (error) throw error;
+    openChat(asGroup({ id: data, name: title, owner_id: me.id }));
+  });
+
+  handleForm("inviteForm", "invitesMessage", "Envoi...", async () => {
+    const { data, error } = await client.rpc("send_invite",
+      { invite: $("inviteInput").value });
+    if (error) throw error;
+    $("inviteForm").reset();
+    showMessage("invitesMessage", data);
+    loadContacts();
+  });
+
+  $("logoutButton").addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+    resetFlame();
+    stopRecording(false);
+    closeStory();
+    $("storyRow").replaceChildren();
+    if (error) return alert("Erreur : " + error.message);
+    if (channel) client.removeChannel(channel);
+    channel = me = friend = null;
+    $("memberList").replaceChildren();
+    $("inviteList").replaceChildren();
+    signed.clear();
+    $("chatList").replaceChildren();
+    showPage("home");
+  });
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") recovering = true;
+    if (session && ["INITIAL_SESSION", "SIGNED_IN", "PASSWORD_RECOVERY"].includes(event)) {
+      // Ne pas changer de page si on est déjà connecté (retour sur l'onglet)
+      // setTimeout : Supabase interdit d'appeler la base directement ici
+      if (!me || recovering) setTimeout(() => showDashboard(session.user), 0);
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
