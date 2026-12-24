@@ -366,7 +366,7 @@ audio { display: block; width: 230px; max-width: 100%; margin-bottom: 4px; }
 .reacts { animation: pop .2s ease; }
 nav button:active, .member:active, #sendButton:active { transform: scale(.95); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; }
-  #storyProgress i { transition: width 5s linear !important; } }
+ }
 /* NOUVEAU STYLE : accueil, connexion, profil, ajouter, notifications */
 header { display: none; }
 main { margin: 0 auto; padding: calc(30px + env(safe-area-inset-top)) 20px 20px; }
@@ -589,6 +589,35 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
 .top small { font-size: 12px; }
 .actions .round { width: 38px; height: 38px; }
 .actions .round svg { width: 21px; height: 21px; }
+
+/* ÉCRAN DE LECTURE DES STORIES */
+#viewer { padding: 0; max-width: 480px; margin: auto; overflow: hidden; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#viewer:not([hidden]) { animation: storyOpen .22s ease-out; }
+@keyframes storyOpen { from { opacity: 0; transform: scale(.9); } }
+#viewerBg { position: absolute; inset: -40px; background: center / cover no-repeat;
+  filter: blur(30px) brightness(.45); }
+#viewerImage, #viewerVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#storyProgress { position: relative; z-index: 2; display: flex; flex: none; gap: 4px; height: 3px;
+  background: none; margin: calc(10px + env(safe-area-inset-top)) 10px 0; }
+#storyProgress i { flex: 1; width: auto; height: 100%; border-radius: 3px; overflow: hidden; background: #ffffff55; }
+#storyProgress b { display: block; width: 0; height: 100%; background: white; }
+#viewerHead { position: relative; z-index: 2; margin: 0 0 auto; padding: 10px 12px 30px; gap: 10px;
+  background: linear-gradient(#000a, transparent); color: white; text-shadow: 0 1px 4px #000; }
+#viewerHead .avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 40px;
+  height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid #8b5cf6; font-weight: bold; }
+#viewerHead .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#viewerHead strong { flex: 1; min-width: 0; text-align: left; line-height: 1.3; }
+#viewerHead small { display: block; font-weight: normal; opacity: .8; }
+#viewerHead button { background: #0007; border-radius: 20px; }
+#viewerSound, #viewerViews { position: relative; z-index: 2; background: #000a; border-radius: 22px;
+  margin: 0 auto calc(14px + env(safe-area-inset-bottom)); }
+#viewsList { position: relative; z-index: 2; margin: 0 8px 8px; max-height: 45vh; overflow: auto;
+  background: #15122ef2; border-radius: 16px; }
+#viewer.loading::after { content: ""; position: absolute; z-index: 1; top: calc(50% - 22px); left: calc(50% - 22px);
+  width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 4px solid #ffffff33;
+  border-top-color: #8b5cf6; animation: storySpin .8s linear infinite; }
+@keyframes storySpin { to { transform: rotate(360deg); } }
 </style>
 </head>
 
@@ -899,8 +928,9 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
   </div></div>
 
   <div id="viewer" hidden>
-    <div id="storyProgress"><i></i></div>
-    <div id="viewerHead"><strong id="viewerName"></strong>
+    <div id="viewerBg"></div>
+    <div id="storyProgress"></div>
+    <div id="viewerHead"><span class="avatar" id="viewerAvatar"></span><strong id="viewerName"></strong>
       <button type="button" id="viewerDelete">Supprimer</button>
       <button type="button" id="viewerClose" aria-label="Fermer">✕</button></div>
     <img id="viewerImage" alt="Story">
@@ -1516,7 +1546,31 @@ Object.entries(links).forEach(([id, page]) => {
   }
 
   // STORIES
-  let storyTurn = 0, queue = [], position = 0, storyTimer = null, author = null;
+  let storyTurn = 0, queue = [], position = 0, author = null;
+  let frame = 0, elapsed = 0, lastTick = 0, paused = false, ready = false;
+  const storyLinks = new Map();   // liens déjà demandés : la photo n'est pas retéléchargée
+  const preloaded = new Map();
+  const isVideo = (path) => /\.(mp4|mov|webm)$/.test(path);
+
+  async function storyUrl(path) {
+    const known = storyLinks.get(path);
+    if (known && known.until > Date.now()) return known.url;
+    const { data, error } = await client.storage.from("stories").createSignedUrl(path, 3600);
+    if (error) return null;
+    storyLinks.set(path, { url: data.signedUrl, until: Date.now() + 3000000 });
+    return data.signedUrl;
+  }
+
+  // télécharge une photo à l'avance
+  async function preload(story) {
+    if (!story || isVideo(story.path)) return;
+    const url = await storyUrl(story.path);
+    if (!url || preloaded.has(url)) return;
+    const img = new Image();
+    img.onerror = () => preloaded.delete(url);
+    img.src = url;
+    preloaded.set(url, img);
+  }
 
   async function loadStories() {
     const turn = ++storyTurn;
@@ -1554,6 +1608,7 @@ Object.entries(links).forEach(([id, page]) => {
       if (person.id !== me.id && !contacts.has(person.id)) return;
       const theirs = list.data.filter(x => x.user_id === person.id && fresh(x));
       if (!theirs.length) return;
+      preload(theirs[0]);
       const avatar = document.createElement("span");
       avatar.className = "avatar";
       setAvatar(avatar, person);
@@ -1567,19 +1622,30 @@ Object.entries(links).forEach(([id, page]) => {
     queue = list;
     position = 0;
     author = { id: person.id, label };
+    setAvatar($("viewerAvatar"), person);
+    $("storyProgress").replaceChildren(...list.map(() => {
+      const part = document.createElement("i");
+      part.append(document.createElement("b"));
+      return part;
+    }));
     $("viewerDelete").hidden = person.id !== me.id;
     $("viewer").hidden = false;
     showStory();
   }
 
   function stopMedia() {
-    clearTimeout(storyTimer);
+    cancelAnimationFrame(frame);
+    elapsed = 0;
+    lastTick = 0;
+    paused = ready = false;
+    $("viewer").classList.remove("loading");
+    $("viewerBg").style.backgroundImage = "";
     const video = $("viewerVideo");
     video.onended = video.ontimeupdate = null;
     video.pause();
     video.removeAttribute("src");
     video.load();
-    $("viewerImage").onload = null;
+    $("viewerImage").onload = $("viewerImage").onerror = null;
     $("viewerImage").removeAttribute("src");
     $("viewerImage").hidden = video.hidden = true;
     $("viewerSound").hidden = $("viewerViews").hidden = $("viewsList").hidden = true;
@@ -1622,31 +1688,63 @@ Object.entries(links).forEach(([id, page]) => {
     $("viewsList").replaceChildren(...rows);
   }
 
+  function fill(part) {
+    const bar = $("storyProgress").children[position];
+    if (bar) bar.firstElementChild.style.width = Math.min(100, part * 100) + "%";
+  }
+
+  // avance la barre d'une photo pendant 5 secondes (s'arrête pendant une pause)
+  function tick(now) {
+    if (!paused && lastTick) elapsed += Math.min(100, now - lastTick);
+    lastTick = now;
+    fill(elapsed / 5000);
+    if (elapsed >= 5000) return nextStory();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function setPause(value) {
+    paused = value;
+    const video = $("viewerVideo");
+    if (!ready || video.hidden) return;
+    if (value) video.pause();
+    else video.play().catch(() => {});
+  }
+
   async function showStory() {
     stopMedia();
     const story = queue[position];
     if (!story) return closeStory();
-    const bar = $("storyProgress").firstElementChild;
-    bar.style.transition = "none";
-    bar.style.width = "0";
-    $("viewerName").textContent = author.label + " · " + hour(story.created_at);
-    const { data, error } = await client.storage.from("stories").createSignedUrl(story.path, 3600);
+    [...$("storyProgress").children].forEach((bar, i) =>
+      bar.firstElementChild.style.width = i < position ? "100%" : "0");
+    const when = document.createElement("small");
+    when.textContent = day(story.created_at) + " à " + hour(story.created_at);
+    $("viewerName").replaceChildren(author.label, when);
+    $("viewer").classList.add("loading");
+    const url = await storyUrl(story.path);
     if (queue[position] !== story) return;
-    if (error) { closeStory(); return showMessage("membersMessage", "Story indisponible."); }
+    if (!url) { closeStory(); return showMessage("membersMessage", "Story indisponible."); }
     const seen = () => {
+      ready = true;
+      $("viewer").classList.remove("loading");
       if (author.id === me.id) loadViews(story);
       // une deuxième vue est refusée par la base, ce n'est pas grave
       else client.from("story_views").insert({ story_id: story.id }).then(() => {});
     };
-    if (/\.(mp4|mov|webm)$/.test(story.path)) {
+    if (isVideo(story.path)) {
       const video = $("viewerVideo");
       video.hidden = false;
       video.muted = false;
-      video.src = data.signedUrl;
+      video.src = url;
       video.ontimeupdate = () => {
-        if (video.duration) bar.style.width = (video.currentTime / video.duration * 100) + "%";
+        if (video.duration) fill(video.currentTime / video.duration);
       };
       video.onended = nextStory;
+      video.onplaying = () => {
+        video.onplaying = null;
+        if (queue[position] !== story) return;
+        seen();
+        if (paused) video.pause();
+      };
       video.play().catch(() => {   // le téléphone refuse parfois le son automatique
         video.muted = true;
         video.play().catch(() => {});
@@ -1655,20 +1753,24 @@ Object.entries(links).forEach(([id, page]) => {
         $("viewerSound").hidden = false;
         soundLabel();
       });
-      video.onplaying = () => { video.onplaying = null; if (queue[position] === story) seen(); };
     } else {
-      $("viewerImage").hidden = false;
+      const image = $("viewerImage");
+      image.hidden = false;
       // le décompte commence quand la photo est affichée
-      $("viewerImage").onload = () => {
+      image.onload = () => {
         if (queue[position] !== story) return;
+        $("viewerBg").style.backgroundImage = 'url("' + url + '")';
         seen();
-        bar.offsetWidth;
-        bar.style.transition = "width 5s linear";
-        bar.style.width = "100%";
-        storyTimer = setTimeout(nextStory, 5000);
+        frame = requestAnimationFrame(tick);
       };
-      $("viewerImage").src = data.signedUrl;
+      image.onerror = () => {
+        storyLinks.delete(story.path);
+        closeStory();
+        showMessage("membersMessage", "La photo n'a pas pu se charger. Réessaie.");
+      };
+      image.src = url;
     }
+    preload(queue[position + 1]);
   }
 
   function nextStory() {
@@ -1676,7 +1778,32 @@ Object.entries(links).forEach(([id, page]) => {
     showStory();
   }
 
-  $("viewerImage").onclick = $("viewerVideo").onclick = nextStory;
+  // toucher à droite : suivante, à gauche : précédente, rester appuyé : pause,
+  // glisser vers le bas : fermer
+  let press = null;
+  [$("viewerImage"), $("viewerVideo")].forEach(media => {
+    media.draggable = false;
+    media.oncontextmenu = (event) => event.preventDefault();
+    media.onpointerdown = (event) => {
+      press = { time: Date.now(), y: event.clientY };
+      setPause(true);
+    };
+    media.onpointercancel = () => { press = null; setPause(false); };
+    media.onpointerup = (event) => {
+      if (!press) return;
+      const held = Date.now() - press.time, down = event.clientY - press.y;
+      press = null;
+      setPause(false);
+      if (down > 80) return closeStory();
+      if (held > 300 || Math.abs(down) > 20) return;
+      if (!$("viewsList").hidden) { $("viewsList").hidden = true; return; }
+      const box = $("viewer").getBoundingClientRect();
+      if (event.clientX - box.left < box.width / 3) {
+        position = Math.max(0, position - 1);
+        showStory();
+      } else nextStory();
+    };
+  });
   $("viewerSound").onclick = () => {
     $("viewerVideo").muted = !$("viewerVideo").muted;
     $("viewerVideo").play().catch(() => {});
@@ -1685,19 +1812,13 @@ Object.entries(links).forEach(([id, page]) => {
   $("viewerViews").onclick = () => {
     const list = $("viewsList");
     list.hidden = !list.hidden;
-    if (!list.hidden) {   // pause pendant la lecture de la liste
-      clearTimeout(storyTimer);
-      $("viewerVideo").pause();
-      const bar = $("storyProgress").firstElementChild;
-      bar.style.width = getComputedStyle(bar).width;
-      bar.style.transition = "none";
-    } else showStory();
+    setPause(!list.hidden);   // pause pendant la lecture de la liste
   };
   $("viewerClose").onclick = closeStory;
   $("viewerDelete").onclick = async () => {
-    clearTimeout(storyTimer);
+    setPause(true);
     const story = queue[position];
-    if (!story || !confirm("Supprimer cette story ?")) return showStory();
+    if (!story || !confirm("Supprimer cette story ?")) return setPause(false);
     stopMedia();
     const removed = await client.storage.from("stories").remove([story.path]);
     const { error } = removed.error ? removed
@@ -1716,12 +1837,12 @@ Object.entries(links).forEach(([id, page]) => {
       if (file.type.startsWith("video/")) {
         extension = checkVideo(file);
       } else {
-        blob = await jpeg(file, 1280);
+        blob = await jpeg(file, 1080);   // plus légère à charger
         type = "image/jpeg";
         extension = "jpg";
       }
       const path = `${me.id}/${Date.now()}.${extension}`;
-      const up = await client.storage.from("stories").upload(path, blob, { contentType: type });
+      const up = await client.storage.from("stories").upload(path, blob, { contentType: type, cacheControl: "86400" });
       if (up.error) throw up.error;
       const { error } = await client.from("stories").insert({ path });
       if (error) throw error;
