@@ -451,6 +451,43 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 #timerChoices button { background: #1b1640; margin-bottom: 8px; }
 #timerChoices button.on { background: linear-gradient(135deg, #8b5cff, #5b2be0); }
 .chathead { gap: 8px; }
+/* DISCUSSION : bulles, fond, voix, saisie */
+#chat.active { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'%3E%3Cpath fill='%235b2be0' fill-opacity='.16' d='M0 40C90 10 130 120 230 100S340 30 400 20V160H0z'/%3E%3Cpath fill='%237c4dff' fill-opacity='.13' d='M0 110C80 70 160 150 260 130S360 80 400 70V160H0z'/%3E%3C/svg%3E") bottom / 100% 230px no-repeat,
+  radial-gradient(80% 25% at 0 0, #2a1470 0, transparent 70%), #07061a; }
+#chatList { gap: 9px; padding: 8px 8px 8px 0; overflow-x: hidden; }
+.bubble { max-width: 76%; padding: 8px 12px; border-radius: 18px; touch-action: pan-y;
+  transition: transform .15s; -webkit-user-select: none; user-select: none; }
+.bubble.theirs { margin-left: 44px; background: #191634; }
+.bubble.mine { margin-right: 2px; background: linear-gradient(135deg, #6f35f5, #5320d6); }
+.bubble.theirs::after, .bubble.mine::after { content: ""; position: absolute; bottom: 0; width: 12px; height: 14px; }
+.bubble.theirs::after { left: -6px; background: #191634; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.bubble.mine::after { right: -6px; background: #5320d6; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.bubble.theirs { border-bottom-left-radius: 0; }
+.bubble.mine { border-bottom-right-radius: 0; }
+.bubble time { float: right; margin: 7px 0 -2px 10px; font-size: 10.5px; }
+.bubble time.read { color: #7fe0ff; }
+.bubble .mini { position: absolute; left: -44px; bottom: 0; width: 32px; height: 32px; font-size: 13px; }
+.bubble.reacted { margin-bottom: 14px; }
+.voice { display: flex; align-items: center; gap: 8px; }
+.voice .play { width: 34px; height: 34px; flex: none; margin: 0; padding: 0; border-radius: 50%;
+  background: #ffffff2b; position: relative; }
+.voice .play::after { content: ""; position: absolute; left: 13px; top: 10px; border-left: 11px solid white;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.voice.on .play::after { left: 11px; width: 4px; height: 14px; border: 0;
+  border-left: 4px solid white; border-right: 4px solid white; box-sizing: content-box; }
+.wave { display: flex; align-items: center; gap: 2px; height: 24px; }
+.wave i { width: 3px; border-radius: 3px; background: #ffffff55; }
+.wave i.done { background: white; }
+.voice small { font-size: 11px; min-width: 28px; }
+#typing { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 8px; }
+#typing[hidden], #sheetEdit[hidden], #sheetDelete[hidden] { display: none; }
+#typing .avatar { width: 32px; height: 32px; font-size: 13px; }
+#typing div { display: flex; gap: 5px; padding: 13px 16px; background: #191634; border-radius: 18px 18px 18px 0; }
+#typing i { width: 7px; height: 7px; border-radius: 50%; background: #8c5cff; animation: dot 1s infinite; }
+#typing i:nth-child(2) { animation-delay: .15s; } #typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 30% { transform: translateY(-5px); opacity: .6; } }
+#sheet > div { max-height: 85vh; overflow-y: auto; }
+#sheet button.secondary, #sheet button { margin-bottom: 8px; }
 </style>
 </head>
 
@@ -703,6 +740,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
     <div id="timerNote" hidden></div>
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
+    <div id="typing" hidden><span class="avatar"></span><div><i></i><i></i><i></i></div></div>
     <div id="recordBar" hidden><i></i><span id="recordTime">0:00</span>
       <button type="button" class="secondary" id="recordCancel">Annuler</button>
       <button type="button" id="recordSend">Envoyer</button></div>
@@ -723,6 +761,8 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
   <div id="sheet" hidden><div>
     <div id="sheetEmojis"></div>
     <button type="button" id="sheetReply">Répondre</button>
+    <button type="button" class="secondary" id="sheetEdit">Modifier</button>
+    <button type="button" class="secondary" id="sheetDelete">Supprimer pour tous</button>
     <button type="button" class="secondary" id="sheetPhoto">Voir la photo</button>
     <button type="button" class="secondary" id="sheetClose">Fermer</button>
   </div></div>
@@ -841,8 +881,9 @@ Object.entries(links).forEach(([id, page]) => {
   const isOnline = (p) => p.last_seen && Date.now() - new Date(p.last_seen) < 70000;
   async function ping() {
     if (!me || document.hidden) return;
-    await client.from("profiles")
+    const { data } = await client.from("profiles")
       .update({ last_seen: new Date().toISOString() }).eq("id", me.id).select();
+    discreet = data?.[0]?.show_online === false;
   }
   setInterval(async () => {
     if (!me || document.hidden) return;
@@ -1523,6 +1564,8 @@ Object.entries(links).forEach(([id, page]) => {
   }
 
   function openMembers() {
+    playing?.pause();
+    hideTyping();
     $("timerSheet").hidden = true;
     resetFlame();
     stopRecording(false);
@@ -1834,21 +1877,157 @@ Object.entries(links).forEach(([id, page]) => {
     [...$("sheetEmojis").children].forEach(b =>
       b.classList.toggle("on", reactions.get(m.id)?.get(me.id) === b.textContent));
     $("sheetPhoto").hidden = !m.image_path;
+    const mine = m.sender_id === me.id;
+    $("sheetDelete").hidden = !mine;
+    $("sheetEdit").hidden = !mine || !!(m.image_path || m.audio_path || m.video_path);
     $("sheet").hidden = false;
   }
 
+  let editing = null;
   function cancelReply() {
+    if (editing) { editing = null; $("chatInput").value = ""; }
     replying = null;
     $("replyBar").hidden = true;
   }
 
-  $("sheetReply").onclick = () => {
-    replying = selected.id;
-    fillQuote($("replyQuote"), replying);
+  function startReply(id) {
+    cancelReply();
+    replying = id;
+    fillQuote($("replyQuote"), id);
     $("replyBar").hidden = false;
+    $("chatInput").focus();
+  }
+  $("sheetReply").onclick = () => {
     $("sheet").hidden = true;
+    startReply(selected.id);
+  };
+  $("sheetEdit").onclick = () => {
+    $("sheet").hidden = true;
+    cancelReply();
+    editing = selected.id;
+    const who = document.createElement("b");
+    who.textContent = "Modification";
+    $("replyQuote").replaceChildren(who, selected.content);
+    $("replyBar").hidden = false;
+    $("chatInput").value = selected.content;
     $("chatInput").focus();
   };
+  function removeBubble(id) {
+    const bubble = $("chatList").querySelector(`[data-id="${id}"]`);
+    if (!bubble) return;
+    if (editing === id || replying === id) cancelReply();
+    if (selected?.id === id) $("sheet").hidden = true;
+    loaded.delete(id);
+    bubble.remove();
+    document.querySelectorAll("#chatList .quote[data-of]").forEach(q => {
+      if (Number(q.dataset.of) === id) q.lastElementChild.textContent = "Message supprimé";
+    });
+    document.querySelectorAll("#chatList .day").forEach(label => {
+      if (!label.nextElementSibling?.classList.contains("bubble")) label.remove();
+    });
+  }
+  $("sheetDelete").onclick = async () => {
+    const m = selected;
+    $("sheet").hidden = true;
+    if (!confirm("Supprimer ce message pour tout le monde ?")) return;
+    // le fichier d'abord : sans lui, le message ne montre plus rien
+    const files = [m.image_path, m.audio_path, m.video_path].filter(Boolean);
+    if (files.length) {
+      const removed = await client.storage.from("chat").remove(files);
+      if (removed.error) return showMessage("chatMessage", "Erreur : " + removed.error.message);
+    }
+    const { error } = await client.from("messages").delete().eq("id", m.id);
+    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+    removeBubble(m.id);
+  };
+
+  // Glisser un message vers la droite pour répondre
+  function swipe(bubble, id) {
+    let x = 0, y = 0, dx = 0;
+    bubble.addEventListener("touchstart", (e) => {
+      x = e.touches[0].clientX; y = e.touches[0].clientY; dx = 0;
+    }, { passive: true });
+    bubble.addEventListener("touchmove", (e) => {
+      const moveX = e.touches[0].clientX - x, moveY = e.touches[0].clientY - y;
+      dx = moveX > 0 && moveX > Math.abs(moveY) * 1.5 ? Math.min(moveX, 80) : 0;
+      bubble.style.transform = dx ? `translateX(${dx}px)` : "";
+    }, { passive: true });
+    const end = () => {
+      bubble.style.transform = "";
+      if (dx > 55) startReply(id);
+      dx = 0;
+    };
+    bubble.addEventListener("touchend", end);
+    bubble.addEventListener("touchcancel", () => { dx = 0; end(); });
+  }
+
+  // Lecteur vocal
+  let playing = null;
+  function voicePlayer(m) {
+    const box = document.createElement("div");
+    box.className = "voice";
+    const audio = document.createElement("audio");
+    audio.preload = "metadata";
+    showImage(audio, m.audio_path);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "play";
+    button.setAttribute("aria-label", "Écouter");
+    const wave = document.createElement("div");
+    wave.className = "wave";
+    for (let i = 0; i < 24; i++) {
+      const bar = document.createElement("i");
+      bar.style.height = 5 + ((m.id * 7 + i * i * 5 + i * 3) % 17) + "px";
+      wave.append(bar);
+    }
+    const label = document.createElement("small");
+    label.textContent = "0:00";
+    const format = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+    const update = () => {
+      const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+      label.textContent = format(audio.currentTime || total);
+      const done = total ? audio.currentTime / total * 24 : 0;
+      [...wave.children].forEach((bar, i) => bar.classList.toggle("done", i < done));
+      box.classList.toggle("on", !audio.paused);
+    };
+    ["loadedmetadata", "durationchange", "timeupdate", "play", "pause"].forEach(
+      name => audio.addEventListener(name, update));
+    audio.addEventListener("ended", () => { audio.currentTime = 0; update(); });
+    button.onclick = () => {
+      if (!audio.paused) return audio.pause();
+      playing?.pause();
+      playing = audio;
+      audio.play().catch(() => showMessage("chatMessage", "Lecture impossible sur ce téléphone."));
+    };
+    box.onclick = (e) => e.stopPropagation();
+    box.append(button, wave, label, audio);
+    return box;
+  }
+
+  // "En train d'écrire"
+  let lastTyping = 0, typingTimer = null, discreet = false;
+  function hideTyping() {
+    clearTimeout(typingTimer);
+    $("typing").hidden = true;
+  }
+  function showTyping(row) {
+    if (!friend || !row?.sender_id || row.sender_id === me.id) return;
+    const here = friend.group ? row.target === friend.id
+      : row.sender_id === friend.id && row.target === me.id;
+    if (!here) return;
+    setAvatar($("typing").firstElementChild, friend.group ? names.get(row.sender_id) || {} : friend);
+    $("typing").hidden = false;
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(hideTyping, 4000);
+  }
+  $("chatInput").addEventListener("input", () => {
+    // pas de signal si je masque ma présence
+    if (discreet || !friend || !$("chatInput").value || Date.now() - lastTyping < 2500) return;
+    lastTyping = Date.now();
+    client.from("typing")
+      .upsert({ sender_id: me.id, target: friend.id, at: new Date().toISOString() })
+      .then(() => {});
+  });
   $("sheetPhoto").onclick = () => {
     const url = signed.get(selected.image_path);
     $("sheet").hidden = true;
@@ -1863,14 +2042,22 @@ Object.entries(links).forEach(([id, page]) => {
     const mine = m.sender_id === me.id;
     const list = $("chatList");
     let div = list.querySelector(`[data-id="${m.id}"]`);
-    if (div) {   // déjà affiché : mettre à jour les coches
-      if (mine && m.read_at && !m.group_id) div.querySelector("time").textContent = hour(m.created_at) + " ✓✓";
+    const stamp = (x) => (x.edited_at ? "modifié " : "") + hour(x.created_at) +
+      (mine ? (x.read_at && !x.group_id ? " ✓✓" : " ✓") : "");
+    if (div) {   // déjà affiché : mettre à jour le texte et les coches
+      loaded.set(m.id, m);
+      const text = div.querySelector(".text");
+      if (text) text.textContent = m.content;
+      const time = div.querySelector("time");
+      time.textContent = stamp(m);
+      time.classList.toggle("read", mine && !!m.read_at);
       return;
     }
     loaded.set(m.id, m);
     div = document.createElement("div");
-    div.onclick = () => openSheet(m);
-    div.className = "bubble" + (mine ? " mine" : "") +
+    div.onclick = () => openSheet(loaded.get(m.id));
+    swipe(div, m.id);
+    div.className = "bubble" + (mine ? " mine" : " theirs") +
       (Date.now() - new Date(m.created_at) < 5000 ? " new" : "");
     div.dataset.id = m.id;
     div.dataset.day = day(m.created_at);
@@ -1885,6 +2072,7 @@ Object.entries(links).forEach(([id, page]) => {
       const quote = document.createElement("div");
       quote.className = "quote";
       fillQuote(quote, m.reply_to);
+      quote.dataset.of = m.reply_to;
       quote.onclick = (e) => {
         e.stopPropagation();
         list.querySelector(`[data-id="${m.reply_to}"]`)
@@ -1908,18 +2096,23 @@ Object.entries(links).forEach(([id, page]) => {
       showImage(video, m.video_path);
       div.append(video);
     } else if (m.audio_path) {
-      const audio = document.createElement("audio");
-      audio.controls = true;
-      audio.preload = "metadata";
-      audio.onclick = (e) => e.stopPropagation();
-      showImage(audio, m.audio_path);
-      div.append(audio);
+      div.append(voicePlayer(m));
     } else {
-      div.append(m.content);
+      const text = document.createElement("span");
+      text.className = "text";
+      text.textContent = m.content;
+      div.append(text);
     }
     const time = document.createElement("time");
-    time.textContent = hour(m.created_at) + (mine ? (m.read_at ? " ✓✓" : " ✓") : "");
+    time.textContent = stamp(m);
+    time.classList.toggle("read", mine && !!m.read_at);
     div.append(time);
+    if (!mine) {
+      const mini = document.createElement("span");
+      mini.className = "avatar mini";
+      setAvatar(mini, friend.group ? names.get(m.sender_id) || {} : friend);
+      div.append(mini);
+    }
     const after = [...list.querySelectorAll(".bubble")].find(el => Number(el.dataset.id) > m.id);
     list.insertBefore(div, after || null);
     // séparateurs de date
@@ -1948,7 +2141,7 @@ Object.entries(links).forEach(([id, page]) => {
     const chat = friend, id = chat.id;
     let query = client.from("messages").select("*");
     if (chat.group) {
-      const people = await client.from("profiles").select("id, username");
+      const people = await client.from("profiles").select("id, username, avatar_path");
       (people.data || []).forEach(p => names.set(p.id, p));
       query = query.eq("group_id", id);
     } else {
@@ -2001,6 +2194,9 @@ Object.entries(links).forEach(([id, page]) => {
     $("chatName").textContent = member.username;
     timer = 0;
     showTimer();
+    hideTyping();
+    lastTyping = 0;
+    playing?.pause();
     $("timerSheet").hidden = true;
     showStatus();
     showPage("chat");
@@ -2044,14 +2240,21 @@ Object.entries(links).forEach(([id, page]) => {
     };
     channel = client.channel("ezen")
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          removeBubble(payload.old.id);
+          return changed();
+        }
         const m = payload.new;
         if (!m?.id) return;
+        if (payload.eventType === "INSERT" && belongs(m) && m.sender_id !== me.id) hideTyping();
         addBubble(m);
         if (payload.eventType === "INSERT") loadFlame();
         if (belongs(m) && m.sender_id !== me.id &&
             (friend.group ? payload.eventType === "INSERT" : !m.read_at)) markRead();
         changed();
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "typing" },
+        (payload) => showTyping(payload.new))
       .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, changed)
       .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, changed)
       .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, changed)
@@ -2154,6 +2357,14 @@ Object.entries(links).forEach(([id, page]) => {
   handleForm("chatForm", "chatMessage", "", async () => {
     const content = $("chatInput").value.trim();
     if (!content) return;
+    if (editing) {
+      const { data, error } = await client.from("messages")
+        .update({ content }).eq("id", editing).select().single();
+      if (error) throw error;
+      cancelReply();
+      addBubble(data);
+      return;
+    }
     const { data, error } = await client.from("messages")
       .insert({ ...target(friend), content, ...(replying && { reply_to: replying }) })
       .select().single();
