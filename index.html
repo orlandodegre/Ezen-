@@ -400,6 +400,24 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
 #inviteList .member { flex-wrap: wrap; }
 #inviteList .member small { white-space: normal; }
 #inviteList .member .info { min-width: 120px; }
+/* LISTE COMPACTE, VIDÉOS, VUES */
+#memberList .member { padding: 8px 12px; margin-bottom: 7px; border-radius: 14px; gap: 10px; font-size: 14px; }
+#memberList .member .avatar { width: 42px; height: 42px; font-size: 17px; }
+#memberList .member small { margin-top: 2px; font-size: 12px; }
+#memberList .dot.on::after { width: 9px; height: 9px; }
+#storyRow { gap: 10px; margin-bottom: 10px; }
+#storyRow button { width: 62px; font-size: 11px; }
+#storyRow .avatar { width: 52px; height: 52px; font-size: 20px; border-width: 2px; }
+#search { padding: 11px 16px; margin-bottom: 10px; }
+.bubble video { display: block; width: 230px; max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 4px; }
+#viewerVideo { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+#viewerImage[hidden], #viewerVideo[hidden], #viewerSound[hidden], #viewerViews[hidden], #viewsList[hidden] { display: none; }
+#viewerSound, #viewerViews { margin: 8px auto 0; width: auto; padding: 9px 18px; background: #252a3e; }
+#viewsList { max-height: 40vh; overflow-y: auto; margin-top: 8px; padding: 8px 12px; border-radius: 16px; background: #15122e; }
+#viewsList div { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+#viewsList .avatar { width: 34px; height: 34px; }
+#viewsList strong { flex: 1; }
+#viewsList small { color: #a9a4cc; }
 </style>
 </head>
 
@@ -551,7 +569,7 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
       <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
     </div>
     <div id="storyRow"></div>
-    <input id="storyFile" type="file" accept="image/*" hidden>
+    <input id="storyFile" type="file" accept="image/*,video/*" hidden>
     <input id="search" type="search" placeholder="Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
@@ -628,8 +646,8 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
       <button type="button" id="replyCancel" aria-label="Annuler la réponse">✕</button></div>
     <form id="chatForm">
       <div class="composer">
-        <button type="button" id="chatPhoto" aria-label="Envoyer une photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
-        <input id="chatFile" type="file" accept="image/*" hidden>
+        <button type="button" id="chatPhoto" aria-label="Envoyer une photo ou une vidéo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
+        <input id="chatFile" type="file" accept="image/*,video/*" hidden>
         <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
         <button type="button" id="emojiButton" aria-label="Emojis"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
         <button type="button" id="micButton" aria-label="Message vocal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -651,6 +669,10 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
       <button type="button" id="viewerDelete">Supprimer</button>
       <button type="button" id="viewerClose" aria-label="Fermer">✕</button></div>
     <img id="viewerImage" alt="Story">
+    <video id="viewerVideo" playsinline hidden></video>
+    <button type="button" id="viewerSound" hidden></button>
+    <button type="button" id="viewerViews" hidden></button>
+    <div id="viewsList" hidden></div>
   </div>
 
   <div id="flameSheet" class="overlay" hidden><div class="card">
@@ -927,6 +949,14 @@ Object.entries(links).forEach(([id, page]) => {
     $("party").hidden = $("flameSheet").hidden = $("flameChip").hidden = true;
   }
 
+  // VIDÉOS
+  const VIDEOS = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+  function checkVideo(file) {
+    if (!VIDEOS[file.type]) throw new Error("format vidéo non pris en charge");
+    if (file.size > 30 * 1024 * 1024) throw new Error("vidéo trop lourde (30 Mo maximum)");
+    return VIDEOS[file.type];
+  }
+
   // STORIES
   let storyTurn = 0, queue = [], position = 0, storyTimer = null, author = null;
 
@@ -983,34 +1013,103 @@ Object.entries(links).forEach(([id, page]) => {
     showStory();
   }
 
-  function closeStory() {
+  function stopMedia() {
     clearTimeout(storyTimer);
+    const video = $("viewerVideo");
+    video.onended = video.ontimeupdate = null;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    $("viewerImage").onload = null;
+    $("viewerImage").removeAttribute("src");
+    $("viewerImage").hidden = video.hidden = true;
+    $("viewerSound").hidden = $("viewerViews").hidden = $("viewsList").hidden = true;
+  }
+
+  function closeStory() {
+    stopMedia();
     queue = [];
     $("viewer").hidden = true;
-    $("viewerImage").removeAttribute("src");
+  }
+
+  function soundLabel() {
+    $("viewerSound").textContent = $("viewerVideo").muted ? "Activer le son" : "Couper le son";
+  }
+
+  // Qui a vu ma story, et à quelle heure
+  async function loadViews(story) {
+    const [views, people] = await Promise.all([
+      client.from("story_views").select("*").eq("story_id", story.id).order("seen_at"),
+      client.from("profiles").select("id, username, avatar_path")
+    ]);
+    if (queue[position] !== story || views.error || people.error) return;
+    const byId = new Map(people.data.map(p => [p.id, p]));
+    $("viewerViews").hidden = false;
+    $("viewerViews").textContent = "Vu par " + views.data.length;
+    const rows = views.data.map(view => {
+      const person = byId.get(view.viewer_id) || { username: "Ancien contact" };
+      const line = document.createElement("div");
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      setAvatar(avatar, person);
+      const name = document.createElement("strong");
+      name.textContent = person.username;
+      const when = document.createElement("small");
+      when.textContent = day(view.seen_at) + " à " + hour(view.seen_at);
+      line.append(avatar, name, when);
+      return line;
+    });
+    if (!rows.length) rows.push("Personne pour le moment.");
+    $("viewsList").replaceChildren(...rows);
   }
 
   async function showStory() {
-    clearTimeout(storyTimer);
+    stopMedia();
     const story = queue[position];
     if (!story) return closeStory();
     const bar = $("storyProgress").firstElementChild;
     bar.style.transition = "none";
     bar.style.width = "0";
-    $("viewerImage").removeAttribute("src");
     $("viewerName").textContent = author.label + " · " + hour(story.created_at);
     const { data, error } = await client.storage.from("stories").createSignedUrl(story.path, 3600);
     if (queue[position] !== story) return;
     if (error) { closeStory(); return showMessage("membersMessage", "Story indisponible."); }
-    // le décompte commence quand la photo est affichée
-    $("viewerImage").onload = () => {
-      if (queue[position] !== story) return;
-      bar.offsetWidth;
-      bar.style.transition = "width 5s linear";
-      bar.style.width = "100%";
-      storyTimer = setTimeout(nextStory, 5000);
+    const seen = () => {
+      if (author.id === me.id) loadViews(story);
+      // une deuxième vue est refusée par la base, ce n'est pas grave
+      else client.from("story_views").insert({ story_id: story.id }).then(() => {});
     };
-    $("viewerImage").src = data.signedUrl;
+    if (/\.(mp4|mov|webm)$/.test(story.path)) {
+      const video = $("viewerVideo");
+      video.hidden = false;
+      video.muted = false;
+      video.src = data.signedUrl;
+      video.ontimeupdate = () => {
+        if (video.duration) bar.style.width = (video.currentTime / video.duration * 100) + "%";
+      };
+      video.onended = nextStory;
+      video.play().catch(() => {   // le téléphone refuse parfois le son automatique
+        video.muted = true;
+        video.play().catch(() => {});
+      }).finally(() => {
+        if (queue[position] !== story) return;
+        $("viewerSound").hidden = false;
+        soundLabel();
+      });
+      video.onplaying = () => { video.onplaying = null; if (queue[position] === story) seen(); };
+    } else {
+      $("viewerImage").hidden = false;
+      // le décompte commence quand la photo est affichée
+      $("viewerImage").onload = () => {
+        if (queue[position] !== story) return;
+        seen();
+        bar.offsetWidth;
+        bar.style.transition = "width 5s linear";
+        bar.style.width = "100%";
+        storyTimer = setTimeout(nextStory, 5000);
+      };
+      $("viewerImage").src = data.signedUrl;
+    }
   }
 
   function nextStory() {
@@ -1018,12 +1117,29 @@ Object.entries(links).forEach(([id, page]) => {
     showStory();
   }
 
-  $("viewerImage").onclick = nextStory;
+  $("viewerImage").onclick = $("viewerVideo").onclick = nextStory;
+  $("viewerSound").onclick = () => {
+    $("viewerVideo").muted = !$("viewerVideo").muted;
+    $("viewerVideo").play().catch(() => {});
+    soundLabel();
+  };
+  $("viewerViews").onclick = () => {
+    const list = $("viewsList");
+    list.hidden = !list.hidden;
+    if (!list.hidden) {   // pause pendant la lecture de la liste
+      clearTimeout(storyTimer);
+      $("viewerVideo").pause();
+      const bar = $("storyProgress").firstElementChild;
+      bar.style.width = getComputedStyle(bar).width;
+      bar.style.transition = "none";
+    } else showStory();
+  };
   $("viewerClose").onclick = closeStory;
   $("viewerDelete").onclick = async () => {
     clearTimeout(storyTimer);
     const story = queue[position];
     if (!story || !confirm("Supprimer cette story ?")) return showStory();
+    stopMedia();
     const removed = await client.storage.from("stories").remove([story.path]);
     const { error } = removed.error ? removed
       : await client.from("stories").delete().eq("id", story.id);
@@ -1037,10 +1153,16 @@ Object.entries(links).forEach(([id, page]) => {
     if (!file) return;
     showMessage("membersMessage", "Publication de la story...");
     try {
-      const blob = await jpeg(file, 1280);
-      const path = `${me.id}/${Date.now()}.jpg`;
-      const up = await client.storage.from("stories")
-        .upload(path, blob, { contentType: "image/jpeg" });
+      let blob = file, type = file.type, extension;
+      if (file.type.startsWith("video/")) {
+        extension = checkVideo(file);
+      } else {
+        blob = await jpeg(file, 1280);
+        type = "image/jpeg";
+        extension = "jpg";
+      }
+      const path = `${me.id}/${Date.now()}.${extension}`;
+      const up = await client.storage.from("stories").upload(path, blob, { contentType: type });
       if (up.error) throw up.error;
       const { error } = await client.from("stories").insert({ path });
       if (error) throw error;
@@ -1434,7 +1556,7 @@ Object.entries(links).forEach(([id, page]) => {
       url = data.signedUrl;
       signed.set(path, url);
     }
-    img.src = url;
+    img.src = img.tagName === "VIDEO" ? url + "#t=0.1" : url;
   }
 
   const toBottom = () => { $("chatList").scrollTop = $("chatList").scrollHeight; };
@@ -1571,6 +1693,15 @@ Object.entries(links).forEach(([id, page]) => {
       img.onload = toBottom;
       showImage(img, m.image_path);
       div.append(img);
+    } else if (m.video_path) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.onclick = (e) => e.stopPropagation();
+      video.onloadedmetadata = toBottom;
+      showImage(video, m.video_path);
+      div.append(video);
     } else if (m.audio_path) {
       const audio = document.createElement("audio");
       audio.controls = true;
@@ -1677,10 +1808,14 @@ Object.entries(links).forEach(([id, page]) => {
     const to = friend;
     if (!file || !to) return;
     $("chatPhoto").disabled = true;
-    showMessage("chatMessage", "Envoi de la photo...");
+    showMessage("chatMessage", "Envoi en cours...");
     try {
-      const blob = await jpeg(file, 1280);
-      await sendFile(to, blob, "image/jpeg", "jpg", "image_path", "Photo");
+      if (file.type.startsWith("video/")) {
+        await sendFile(to, file, file.type, checkVideo(file), "video_path", "Vidéo");
+      } else {
+        const blob = await jpeg(file, 1280);
+        await sendFile(to, blob, "image/jpeg", "jpg", "image_path", "Photo");
+      }
       clearMessage("chatMessage");
     } catch (error) {
       showMessage("chatMessage", "Erreur : " + error.message);
