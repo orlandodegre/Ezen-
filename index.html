@@ -563,6 +563,19 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 #members[data-tab="stories"] #storyRow { flex-wrap: wrap; overflow: visible; gap: 16px; }
 .bubble.glow { animation: glow .7s ease-out; }
 @keyframes glow { 30% { filter: brightness(1.35) drop-shadow(0 0 12px var(--accent)); } }
+/* BOUTONS EN HAUT, STORIES, COCHES */
+body.app main { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+.actions { display: flex; gap: 8px; }
+.actions .round { width: 44px; height: 44px; position: relative; }
+#notifButton.alert::after { content: ""; position: absolute; top: 2px; right: 2px; width: 11px; height: 11px;
+  border-radius: 50%; background: #ff3040; }
+button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
+#members[data-tab="stories"] #storyRow button { width: 96px; font-size: 13px; }
+#members[data-tab="stories"] #storyRow .avatar { width: 88px; height: 88px; font-size: 32px; border-width: 3px; }
+#tabs .badge { margin: 0; min-width: 20px; padding: 2px 6px; font-size: 12px; background: #ff3040; }
+#tabs .badge[hidden] { display: none; }
+.tick { color: #a9a4cc; margin-right: 5px; }
+.tick.read { color: #7fe0ff; }
 </style>
 </head>
 
@@ -685,6 +698,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 
   <!-- PROFIL -->
   <section id="profile" class="page">
+    <button type="button" class="link back" data-go="members">‹ Retour</button>
     <h2>Mon profil</h2>
     <div class="panel center">
       <div id="profileAvatar" class="avatar big"></div>
@@ -723,10 +737,14 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
   <section id="members" class="page" data-tab="chats">
     <div class="top">
       <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
-      <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
+      <div class="actions">
+        <button type="button" class="round secondary" id="notifButton" data-go="notifications" aria-label="Invitations"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+        <button type="button" class="round secondary" data-go="profile" aria-label="Profil"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg></button>
+        <button type="button" class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
+      </div>
     </div>
     <div id="tabs">
-      <button type="button" data-tab="chats" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/></svg>Discussions</button>
+      <button type="button" data-tab="chats" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/></svg>Discussions<span class="badge" id="unreadTotal" hidden></span></button>
       <button type="button" data-tab="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Stories</button>
       <button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><circle cx="4.5" cy="10" r="2.5"/><circle cx="19.5" cy="10" r="2.5"/><path d="M5.500 20c0-9 13-9 13 0zM0 19c0-5 3-6 6-5-2 1-3 3-3 5zM24 19c0-5-3-6-6-5 2 1 3 3 3 5z"/></svg>Amis</button>
     </div>
@@ -761,6 +779,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 
   <!-- AJOUTER -->
   <section id="invites" class="page">
+    <button type="button" class="link back" data-go="members">‹ Retour</button>
     <h2>Ajouter</h2>
     <p class="subtitle">Que veux-tu faire ?</p>
     <div class="panel">
@@ -781,6 +800,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 
   <!-- NOTIFICATIONS -->
   <section id="notifications" class="page">
+    <button type="button" class="link back" data-go="members">‹ Retour</button>
     <h2>Notifications</h2>
     <p class="subtitle">Tes invitations.</p>
     <div id="notifMessage" class="message"></div>
@@ -897,12 +917,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
     <button type="button" class="secondary" id="timerClose">Fermer</button>
   </div></div>
 
-  <nav id="nav">
-    <button data-go="members"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span>Discussions</span></button>
-    <button class="plus" data-go="invites" aria-label="Ajouter un contact"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button data-go="notifications" id="notifButton"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
-    <button data-go="profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg><span>Profil</span></button>
-  </nav>
+
 
 </main>
 
@@ -1516,7 +1531,8 @@ Object.entries(links).forEach(([id, page]) => {
     plus.className = "avatar add";
     plus.textContent = "+";
     const items = [circle("Ajouter", plus, () => $("storyFile").click())];
-    const sorted = [...people.data].sort((a, b) => (b.id === me.id) - (a.id === me.id));
+    const latest = (p) => Math.max(0, ...list.data.filter(x => x.user_id === p.id).map(x => Date.parse(x.created_at)));
+    const sorted = [...people.data].sort((a, b) => latest(b) - latest(a));
     sorted.forEach(person => {
       if (person.id !== me.id && !contacts.has(person.id)) return;
       const theirs = list.data.filter(x => x.user_id === person.id && fresh(x));
@@ -1781,6 +1797,9 @@ Object.entries(links).forEach(([id, page]) => {
       client.from("groups").select("*"),
       client.from("group_members").select("*").eq("user_id", me.id)
     ]);
+    // requête à part : le compte ne dépend pas des 500 derniers messages
+    const waiting = await client.from("messages").select("sender_id")
+      .eq("recipient_id", me.id).is("read_at", null);
     if (turn !== loading) return;
     const error = links.error || people.error || code.error || msgs.error || groups.error || members.error;
     if (error) return showMessage("membersMessage", "Erreur : " + error.message);
@@ -1789,7 +1808,7 @@ Object.entries(links).forEach(([id, page]) => {
     const flames = new Map((fire.data || []).map(f => [f.friend_id, f.days]));
     const remove = (id) => () => client.from("friendships").delete().eq("id", id);
     const chats = [], invites = [], pals = [];
-    let received = 0;
+    let received = 0, total = 0;
     links.data.forEach((link) => {
       const mine = link.requester_id === me.id;
       const person = byId.get(mine ? link.addressee_id : link.requester_id);
@@ -1797,13 +1816,20 @@ Object.entries(links).forEach(([id, page]) => {
       if (link.status === "accepted") {
         const all = msgs.data.filter(m => !m.group_id && (m.sender_id === person.id || m.recipient_id === person.id));
         const last = all[0];
-        const unread = all.filter(m => m.sender_id === person.id && !m.read_at).length;
+        const unread = (waiting.data || []).filter(m => m.sender_id === person.id).length;
+        total += unread;
         const meta = last && {
           time: day(last.created_at) === "Aujourd'hui" ? hour(last.created_at) : day(last.created_at),
           unread
         };
         const el = row(person, last ? last.content : "Dis bonjour", [],
           () => openChat(person, link.id), meta);
+        if (last && last.sender_id === me.id) {   // ✓ envoyé, ✓✓ lu
+          const tick = document.createElement("span");
+          tick.className = "tick" + (last.read_at ? " read" : "");
+          tick.textContent = last.read_at ? "✓✓" : "✓";
+          el.querySelector("small").prepend(tick);
+        }
         if (flames.has(person.id)) {
           const flame = document.createElement("span");
           flame.className = "flame";
@@ -1830,6 +1856,7 @@ Object.entries(links).forEach(([id, page]) => {
       const last = all[0];
       const seen = members.data.find(m => m.group_id === g.id)?.last_read_at;
       const unread = all.filter(m => m.sender_id !== me.id && new Date(m.created_at) > new Date(seen)).length;
+      total += unread;
       const meta = last && {
         time: day(last.created_at) === "Aujourd'hui" ? hour(last.created_at) : day(last.created_at),
         unread
@@ -1849,6 +1876,8 @@ Object.entries(links).forEach(([id, page]) => {
       $("inviteList").append(empty);
     }
     $("notifButton").classList.toggle("alert", received > 0);
+    $("unreadTotal").hidden = !total;
+    $("unreadTotal").textContent = total;
     if (!chats.length) showMessage("membersMessage", "Aucune discussion. Touche + pour inviter un ami.");
     else if ($("membersMessage").textContent.startsWith("Aucune")) clearMessage("membersMessage");
     filterList();
