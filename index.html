@@ -498,6 +498,12 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 #chat .bubble.theirs, #chat .bubble.theirs::after, #chat #typing div { background: var(--theirs); }
 #chat #sendButton { background: var(--accent); }
 #chat #typing i { background: var(--accent); }
+#chat .composer { background: var(--theirs); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+#chat .composer button { color: var(--accent); }
+#chat .composer input { background: transparent; }
+#chat .chathead .round, #chat #flameChip, #chat #replyBar, #chat #recordBar { background: var(--theirs); }
+#chat .chathead .round { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+#chat #chatBack { color: var(--accent); }
 #chat .chathead { gap: 8px; }
 #chat .chathead .round { width: 38px; height: 38px; flex: none; padding: 0; }
 #chat .chathead .who { min-width: 0; }
