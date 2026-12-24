@@ -518,6 +518,39 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 #themeChoices i { width: 44px; height: 44px; border-radius: 50%; }
 #themeChoices b { font-size: 13px; color: white; }
 #themeChoices small { font-size: 10px; line-height: 1.2; }
+/* STICKERS */
+#chat .composer button { flex: none; }
+#chat .composer input { min-width: 0; }
+#chat .composer #stickerButton, #chat .composer #emojiButton { width: 34px; padding: 0; }
+#chat #stickerButton { margin: 0; background: none; }
+#chat .bubble.sticker, #chat .bubble.sticker.mine, #chat .bubble.sticker.theirs { background: none; box-shadow: none; padding: 0; }
+#chat .bubble.sticker::after { display: none; }
+#chat .bubble.sticker > img { display: block; width: 132px; height: 132px; margin: 0; object-fit: contain; }
+#chat .bubble.sticker > img.own { object-fit: cover; border-radius: 22px; }
+#chat .bubble.sticker time { background: #0008; border-radius: 9px; padding: 1px 7px; margin-top: 3px; }
+.move.shake { animation: st-shake .5s ease-in-out 6; }
+.move.pulse { animation: st-pulse .9s ease-in-out 6; }
+.move.float { animation: st-float 2s ease-in-out 4; }
+.move.swing { animation: st-swing 1s ease-in-out 5; }
+@keyframes st-shake { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes st-pulse { 50% { transform: scale(1.14); } }
+@keyframes st-float { 50% { transform: translateY(-9px); } }
+@keyframes st-swing { 30% { transform: rotate(12deg); } 70% { transform: rotate(-7deg); } }
+#stickerSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 480px; margin: auto;
+  height: 46vh; display: flex; flex-direction: column; padding: 8px 10px env(safe-area-inset-bottom);
+  background: #14102b; border-radius: 20px 20px 0 0; border-top: 1px solid #3a2f70; }
+#stickerSheet[hidden], #stickerEdit[hidden], #sheetKeep[hidden], #stickerNote[hidden] { display: none; }
+#stickerSheet .tabs { display: flex; gap: 6px; align-items: center; }
+#stickerSheet .tabs button { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; background: none; border-radius: 12px; }
+#stickerSheet .tabs button.on { background: #6c3bff; }
+#stickerClose { margin-left: auto !important; }
+#stickerNote { margin: 8px 0 0; font-size: 13px; }
+#stickerGrid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  align-content: start; padding: 10px 0; }
+#stickerGrid button { margin: 0; padding: 4px; width: 100%; aspect-ratio: 1; background: #ffffff0a; border-radius: 16px; }
+#stickerGrid img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+#stickerGrid .create { font-size: 13px; border: 2px dashed #6c5bb8; }
+#stickerGrid.removing button:not(.create) { outline: 2px solid #ff4d6d; }
 </style>
 </head>
 
@@ -785,7 +818,8 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
       <div class="composer">
         <button type="button" id="chatPhoto" aria-label="Envoyer une photo ou une vidéo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M8.5 4h7l1.6 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h2.9zM12 8.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg></button>
         <input id="chatFile" type="file" accept="image/*,video/*" hidden>
-        <input id="chatInput" type="text" maxlength="1000" placeholder="Écrire un message..." required autocomplete="off">
+        <input id="chatInput" type="text" maxlength="1000" placeholder="Message..." required autocomplete="off">
+        <button type="button" id="stickerButton" aria-label="Stickers"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V7a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h4l8-9z"/><path d="M12 21v-5a4 4 0 0 1 4-4h4"/></svg></button>
         <button type="button" id="emojiButton" aria-label="Emojis"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
         <button type="button" id="micButton" aria-label="Message vocal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       </div>
@@ -793,11 +827,22 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
     </form>
   </section>
 
+  <div id="stickerSheet" hidden>
+    <div class="tabs"><button type="button" id="tabPack" class="on">EZEN</button>
+      <button type="button" id="tabMine">Mes stickers</button>
+      <button type="button" id="stickerEdit" hidden>Supprimer</button>
+      <button type="button" id="stickerClose" aria-label="Fermer">✕</button></div>
+    <p id="stickerNote" hidden></p>
+    <div id="stickerGrid"></div>
+    <input id="stickerFile" type="file" accept="image/*" hidden>
+  </div>
+
   <div id="sheet" hidden><div>
     <div id="sheetEmojis"></div>
     <button type="button" id="sheetReply">Répondre</button>
     <button type="button" class="secondary" id="sheetEdit">Modifier</button>
     <button type="button" class="secondary" id="sheetDelete">Supprimer pour tous</button>
+    <button type="button" class="secondary" id="sheetKeep">Ajouter à mes stickers</button>
     <button type="button" class="secondary" id="sheetPhoto">Voir la photo</button>
     <button type="button" class="secondary" id="sheetClose">Fermer</button>
   </div></div>
@@ -1134,7 +1179,7 @@ Object.entries(links).forEach(([id, page]) => {
   // THÈMES : un par palier de flamme
   // [jours, nom, lueur, fond, vague, mes bulles (début, fin), bulles reçues, accent]
   const THEMES = [
-    [0,   "Nuit",    "#2a1470", "#07061a", "#5b2be0", "#6f35f5", "#5320d6", "#191634", "#7446ff"],
+    [0,   "Nuit",    "#2a1470", "#07040f", "#8b4dff", "#6f35f5", "#5320d6", "#191634", "#7446ff"],
     [1,   "Braise",  "#6b2305", "#130805", "#ff6a00", "#e8620c", "#b93a06", "#2b170f", "#ff7a1a"],
     [10,  "Aurore",  "#5c4300", "#100c03", "#ffb300", "#a86f00", "#805000", "#282008", "#c98c00"],
     [30,  "Océan",   "#06356e", "#030d1c", "#1e8bff", "#0f76e0", "#0a52ab", "#0d1f38", "#1e8bff"],
@@ -1144,17 +1189,44 @@ Object.entries(links).forEach(([id, page]) => {
   ];
   let theme = 0, themeBest = 0;
 
-  const wave = (color) => 'url("data:image/svg+xml,' + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'>" +
-    "<path fill='" + color + "' fill-opacity='.16' d='M0 40C90 10 130 120 230 100S340 30 400 20V160H0z'/>" +
-    "<path fill='" + color + "' fill-opacity='.13' d='M0 110C80 70 160 150 260 130S360 80 400 70V160H0z'/></svg>") + '")';
+  // Fond à petits dessins, coloré selon le thème
+  const svgUrl = (body) => 'url("data:image/svg+xml,' + encodeURIComponent(body) + '")';
+  const SHAPES = {
+    fire: "M0-20C3-10 14-6 14 7a14 13 0 0 1-28 0c0-7 4-11 6-14 0 5 2 7 4 7C-6-6-1-10 0-20zM0 2c1 5 6 6 6 11a6 6 0 0 1-12 0c0-5 5-6 6-11z",
+    heart: "M0 12C-20-1-13-16 0-7 13-16 20-1 0 12z",
+    plane: "M-24-2L24-20 8 22-2 6zM-2 6L24-20",
+    talk: "M-18-13h36a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H-4l-11 8 2-8h-5a5 5 0 0 1-5-5V-8a5 5 0 0 1 5-5zM-9-1h1M0-1h1M9-1h1",
+    spark: "M0-15Q2-2 15 0Q2 2 0 15Q-2 2-15 0Q-2-2 0-15z",
+    crown: "M-15 11L-18-9-7 0 0-14 7 0 18-9 15 11z"
+  };
+  // [dessin, x, y, taille, angle]
+  const SPOTS = [["fire",45,40,1,-8],["spark",140,28,.7,0],["talk",232,55,.9,6],["heart",330,35,.8,-10],
+    ["crown",92,120,.9,-8],["fire",190,135,1.3,6],["heart",285,140,.9,8],["spark",372,118,.6,0],
+    ["plane",250,235,1.4,-4],["heart",40,225,.6,12],["fire",345,250,1.3,8],["talk",130,265,.7,-6],
+    ["fire",70,345,.9,-10],["spark",172,350,.9,0],["heart",290,330,.6,-12],["talk",345,400,.8,8],
+    ["heart",55,440,.9,-6],["fire",215,430,1,10],["talk",150,505,1,0],["spark",300,500,1,0],
+    ["heart",250,520,.7,10],["plane",45,525,.8,8]];
+
+  const doodles = (color) => svgUrl(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='390' height='560' fill='none' stroke='" + color +
+    "' stroke-opacity='.24' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>" +
+    SPOTS.map(([shape, x, y, size, angle]) => "<path transform='translate(" + x + " " + y +
+      ") rotate(" + angle + ") scale(" + size + ")' d='" + SHAPES[shape] + "'/>").join("") + "</svg>");
+
+  const swirls = (color) => svgUrl(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 800' preserveAspectRatio='none' fill='" + color + "'>" +
+    "<path fill-opacity='.13' d='M0 0H95C80 80 0 70 0 170zM390 90C330 140 300 120 270 170C330 170 370 150 390 150z'/>" +
+    "<path fill-opacity='.09' d='M0 250C55 270 40 330 0 345zM390 0V75C350 85 345 30 300 0z'/>" +
+    "<path fill-opacity='.11' d='M0 610C90 620 120 700 90 800H0zM390 560C300 590 290 690 390 715z'/>" +
+    "<path fill-opacity='.08' d='M0 560C140 570 190 700 150 800H60C110 690 80 640 0 625zM390 660C300 690 250 760 260 800H390z'/></svg>");
 
   function applyTheme(days) {
     theme = days;
     const [, , glow, base, tint, mine1, mine2, theirs, accent] =
       THEMES.find(t => t[0] === days) || THEMES[0];
     const chat = $("chat");
-    chat.style.background = wave(tint) + " bottom / 100% 230px no-repeat, " +
+    chat.style.background = doodles(tint) + " top center / 390px repeat, " +
+      swirls(tint) + " center / 100% 100% no-repeat, " +
       "radial-gradient(80% 25% at 0 0, " + glow + " 0, transparent 70%), " + base;
     for (const [name, value] of Object.entries({ mine1, mine2, theirs, accent })) {
       chat.style.setProperty("--" + name, value);
@@ -1750,6 +1822,7 @@ Object.entries(links).forEach(([id, page]) => {
     playing?.pause();
     hideTyping();
     $("timerSheet").hidden = $("themeSheet").hidden = true;
+    closeStickers();
     resetFlame();
     stopRecording(false);
     friend = null;
@@ -1902,17 +1975,170 @@ Object.entries(links).forEach(([id, page]) => {
     : !m.group_id && (m.sender_id === me.id ? m.recipient_id : m.sender_id) === friend.id);
   const target = (chat) => chat.group ? { group_id: chat.id } : { recipient_id: chat.id };
 
-  async function sendFile(chat, blob, type, extension, column, content) {
+  async function sendFile(chat, blob, type, extension, column, content, extra) {
     const path = `${me.id}/${chat.id}/${Date.now()}.${extension}`;
     const up = await client.storage.from("chat").upload(path, blob, { contentType: type });
     if (up.error) throw up.error;
     const { data, error } = await client.from("messages")
-      .insert({ ...target(chat), content, [column]: path,
+      .insert({ ...target(chat), content, [column]: path, ...extra,
         ...(replying && friend === chat && { reply_to: replying }) })
       .select().single();
     if (error) throw error;
     if (friend === chat) { cancelReply(); addBubble(data); }
   }
+
+  // STICKERS : le pack EZEN (dessinés ici) et mes stickers (à partir de mes photos)
+  const art = (body) => "data:image/svg+xml," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' width='240' height='240'>" + body + "</svg>");
+  const face = (color, inside) => art("<circle cx='60' cy='60' r='52' fill='" + color +
+    "' stroke='#fff' stroke-width='5'/><g fill='none' stroke='#2b1538' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'>" +
+    inside + "</g>");
+  const word = (lines, color) => art("<g font-family='Arial Black,Arial,sans-serif' font-weight='900' text-anchor='middle' " +
+    "font-size='" + (lines.length > 1 ? 27 : 30) + "' stroke='#fff' stroke-width='9' paint-order='stroke' stroke-linejoin='round' fill='" +
+    color + "' transform='rotate(-8 60 60)'>" + lines.map((line, i) =>
+      "<text x='60' y='" + (lines.length > 1 ? 54 + i * 32 : 70) + "'>" + line + "</text>").join("") + "</g>");
+  const eyeHeart = (x) => "<path fill='#e5214f' stroke='none' d='M" + x + " 62C" + (x - 22) + " 48 " + (x - 12) + " 30 " +
+    x + " 41C" + (x + 12) + " 30 " + (x + 22) + " 48 " + x + " 62z'/>";
+  const PACK = [
+    ["mdr", "shake", face("#ffd23f", "<path d='M28 42l16 8-16 8M92 42l-16 8 16 8'/><path fill='#2b1538' d='M34 70h52c-4 36-48 36-52 0z'/><path stroke='#4ab8ff' stroke-width='8' d='M20 66l-5 14M100 66l5 14'/>")],
+    ["love", "pulse", face("#ffd23f", eyeHeart(40) + eyeHeart(80) + "<path d='M38 78q22 22 44 0'/>")],
+    ["triste", "float", face("#ffd23f", "<path d='M36 48h10M74 48h10M42 88q18-18 36 0'/><path fill='#4ab8ff' stroke='none' d='M40 56q14 22 0 24q-14-2 0-24z'/>")],
+    ["choque", "shake", face("#ffd23f", "<circle cx='42' cy='46' r='7'/><circle cx='78' cy='46' r='7'/><ellipse cx='60' cy='83' rx='13' ry='17' fill='#2b1538'/>")],
+    ["fache", "shake", face("#ff7a45", "<path d='M30 38l24 12M90 38L66 50M42 88q18-14 36 0'/><path d='M44 59v2M76 59v2'/>")],
+    ["cool", "float", face("#ffd23f", "<path fill='#2b1538' d='M22 40h34v10q-3 14-17 14t-17-18zM64 40h34v6q-3 18-17 18T64 50zM56 44h8'/><path d='M42 82q22 14 40-4'/>")],
+    ["dodo", "float", face("#9fb4ff", "<path d='M30 58q10 8 20 0M66 58q10 8 20 0'/><ellipse cx='60' cy='84' rx='8' ry='9'/><path stroke-width='5' d='M70 22h12l-12 14h12M90 12h9l-9 10h9'/>")],
+    ["coeur", "pulse", art("<path fill='#ff2d6f' stroke='#fff' stroke-width='6' stroke-linejoin='round' d='M60 106C-20 56 18-6 60 34c42-40 80 22 0 72z'/><path d='M30 44q2-14 16-14' fill='none' stroke='#fff' stroke-width='6' stroke-linecap='round'/>")],
+    ["coucou", "swing", word(["COU", "COU !"], "#8b4dff")],
+    ["bonnenuit", "float", word(["BONNE", "NUIT"], "#3b5bdb")],
+    ["tropfort", "pulse", word(["TROP", "FORT !"], "#ff6a00")],
+    ["merci", "swing", word(["MERCI"], "#e5214f")]
+  ].map(([id, move, src]) => ({ id, move, src }));
+
+  let myTab = false, removing = false, stickerTurn = 0, stickerBusy = false;
+  const note = (text) => { $("stickerNote").textContent = text || ""; $("stickerNote").hidden = !text; };
+  const closeStickers = () => { $("stickerSheet").hidden = true; removing = false; };
+
+  function tile(src, label, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    if (src) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = src;
+      button.append(img);
+    } else {
+      button.textContent = label;
+      button.className = "create";
+    }
+    button.onclick = action;
+    return button;
+  }
+
+  async function showStickers() {
+    const turn = ++stickerTurn;
+    $("tabPack").classList.toggle("on", !myTab);
+    $("tabMine").classList.toggle("on", myTab);
+    $("stickerEdit").hidden = !myTab;
+    $("stickerEdit").textContent = removing ? "Terminé" : "Supprimer";
+    $("stickerGrid").classList.toggle("removing", removing);
+    note("");
+    if (!myTab) {
+      $("stickerGrid").replaceChildren(...PACK.map(p => tile(p.src, p.id, () => sendPack(p))));
+      return;
+    }
+    $("stickerGrid").replaceChildren(tile(null, "+ Créer", () => $("stickerFile").click()));
+    const folder = client.storage.from("stickers");
+    const list = await folder.list(me.id, { limit: 100, sortBy: { column: "name", order: "desc" } });
+    if (turn !== stickerTurn) return;
+    if (list.error) return note("Erreur : " + list.error.message);
+    const paths = (list.data || []).map(f => me.id + "/" + f.name);
+    if (!paths.length) return note("Crée ton premier sticker à partir d'une photo.");
+    const links = await folder.createSignedUrls(paths, 3600);
+    if (turn !== stickerTurn) return;
+    if (links.error) return note("Erreur : " + links.error.message);
+    links.data.forEach((link, i) => {
+      if (link.signedUrl) $("stickerGrid").append(tile(link.signedUrl, "Sticker", () =>
+        removing ? dropSticker(paths[i]) : sendOwn(paths[i])));
+    });
+  }
+
+  // envoi (un seul à la fois)
+  async function sendSticker(work) {
+    if (stickerBusy || !friend) return;
+    stickerBusy = true;
+    const chat = friend;
+    closeStickers();
+    try { await work(chat); }
+    catch (error) { showMessage("chatMessage", "Sticker non envoyé : " + error.message); }
+    finally { stickerBusy = false; }
+  }
+
+  const sendPack = (item) => sendSticker(async (chat) => {
+    const { data, error } = await client.from("messages")
+      .insert({ ...target(chat), content: "Sticker", sticker: item.id,
+        ...(replying && { reply_to: replying }) })
+      .select().single();
+    if (error) throw error;
+    if (friend === chat) { cancelReply(); addBubble(data); }
+  });
+
+  const sendOwn = (path) => sendSticker(async (chat) => {
+    const file = await client.storage.from("stickers").download(path);
+    if (file.error) throw file.error;
+    await sendFile(chat, file.data, "image/jpeg", "jpg", "image_path", "Sticker", { sticker: "photo" });
+  });
+
+  async function addSticker(blob) {
+    const up = await client.storage.from("stickers")
+      .upload(me.id + "/" + Date.now() + ".jpg", blob, { contentType: "image/jpeg" });
+    if (up.error) throw up.error;
+  }
+
+  async function dropSticker(path) {
+    if (!confirm("Supprimer ce sticker ?")) return;
+    const { error } = await client.storage.from("stickers").remove([path]);
+    if (error) return note("Erreur : " + error.message);
+    showStickers();
+  }
+
+  $("stickerFile").onchange = async () => {
+    const file = $("stickerFile").files[0];
+    $("stickerFile").value = "";
+    if (!file) return;
+    note("Création...");
+    try {
+      await addSticker(await jpeg(file, 320, true));   // carré, 320 px
+      showStickers();
+    } catch (error) {
+      note("Erreur : " + error.message);
+    }
+  };
+
+  $("sheetKeep").onclick = async () => {
+    const m = selected;
+    $("sheet").hidden = true;
+    try {
+      const file = await client.storage.from("chat").download(m.image_path);
+      if (file.error) throw file.error;
+      await addSticker(file.data);
+      showMessage("chatMessage", "Sticker ajouté à tes stickers.");
+    } catch (error) {
+      showMessage("chatMessage", "Erreur : " + error.message);
+    }
+  };
+
+  $("stickerButton").onclick = () => {
+    if (!$("stickerSheet").hidden) return closeStickers();
+    document.activeElement?.blur();
+    $("stickerSheet").hidden = false;
+    showStickers();
+  };
+  $("tabPack").onclick = () => { myTab = false; removing = false; showStickers(); };
+  $("tabMine").onclick = () => { myTab = true; showStickers(); };
+  $("stickerEdit").onclick = () => { removing = !removing; showStickers(); };
+  $("stickerClose").onclick = closeStickers;
+  $("chatInput").addEventListener("focus", closeStickers);
 
   function stopRecording(send) {
     if (!recorder) return;
@@ -2059,10 +2285,11 @@ Object.entries(links).forEach(([id, page]) => {
     selected = m;
     [...$("sheetEmojis").children].forEach(b =>
       b.classList.toggle("on", reactions.get(m.id)?.get(me.id) === b.textContent));
-    $("sheetPhoto").hidden = !m.image_path;
+    $("sheetPhoto").hidden = !m.image_path || !!m.sticker;
+    $("sheetKeep").hidden = m.sticker !== "photo" || m.sender_id === me.id;
     const mine = m.sender_id === me.id;
     $("sheetDelete").hidden = !mine;
-    $("sheetEdit").hidden = !mine || !!(m.image_path || m.audio_path || m.video_path);
+    $("sheetEdit").hidden = !mine || !!(m.sticker || m.image_path || m.audio_path || m.video_path);
     $("sheet").hidden = false;
   }
 
@@ -2263,7 +2490,20 @@ Object.entries(links).forEach(([id, page]) => {
       };
       div.append(quote);
     }
-    if (m.image_path) {
+    if (m.sticker) {
+      div.classList.add("sticker");
+      const img = document.createElement("img");
+      img.alt = "Sticker";
+      img.onload = toBottom;
+      if (m.image_path) {
+        img.className = "own";
+        showImage(img, m.image_path);
+      } else {
+        const item = PACK.find(p => p.id === m.sticker);
+        if (item) { img.src = item.src; img.className = "move " + item.move; }
+      }
+      div.append(img);
+    } else if (m.image_path) {
       const img = document.createElement("img");
       img.alt = "Photo";
       img.onload = toBottom;
@@ -2383,6 +2623,7 @@ Object.entries(links).forEach(([id, page]) => {
     $("timerSheet").hidden = true;
     showStatus();
     $("themeSheet").hidden = true;
+    closeStickers();
     $("themeButton").hidden = !!member.group;
     themeBest = 0;
     applyTheme(0);
