@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07061a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>EZEN - Connectés autrement</title>
 
 <style>
@@ -625,6 +629,10 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
       <textarea id="profileBio" rows="3" maxlength="160" placeholder="Parle un peu de toi"></textarea>
       <button type="submit">Enregistrer</button>
     </form>
+    <div class="panel"><h3>Notifications</h3>
+      <small id="pushInfo"></small>
+      <button type="button" id="pushButton">Activer les notifications</button>
+    </div>
     <div class="panel"><h3>Confidentialité</h3>
       <label for="setOnline">Qui voit quand je suis en ligne</label>
       <select id="setOnline"><option value="1">Mes amis</option><option value="0">Personne</option></select>
@@ -867,6 +875,75 @@ Object.entries(links).forEach(([id, page]) => {
   let friend = null;   // membre avec qui je discute
   let linkId = null;   // lien avec ce contact
 
+  // NOTIFICATIONS
+  const PUSH_KEY = "BPh1GhE8Du7p96cTQsYKDfK8eqh0YD0TthX6WWzCP0rdT6DRcTzIIintcLhzV8C_jGuA4mTqFGC-lby-JNjofTM";
+  const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const swReady = canPush
+    ? navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null)
+    : Promise.resolve(null);
+  const currentSub = async () => (await swReady)?.pushManager.getSubscription() || null;
+
+  async function saveSub(sub) {
+    const data = sub.toJSON();
+    const { error } = await client.rpc("save_push",
+      { p_endpoint: data.endpoint, p_key: data.keys.p256dh, p_auth: data.keys.auth });
+    if (error) throw error;
+  }
+
+  function showPush(on, info) {
+    $("pushButton").hidden = !canPush;
+    $("pushButton").textContent = on ? "Désactiver les notifications" : "Activer les notifications";
+    $("pushButton").dataset.on = on ? "1" : "";
+    const ios = /iPhone|iPad/.test(navigator.userAgent);
+    $("pushInfo").textContent = info || (canPush
+      ? (on ? "Activées sur cet appareil." : "Reçois les messages même quand EZEN est fermé.")
+      : ios ? "Sur iPhone : ouvre EZEN dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite EZEN depuis l'icône."
+      : "Ce navigateur ne permet pas les notifications.");
+  }
+
+  async function refreshPush() {
+    showPush(false);
+    try {
+      const sub = await currentSub();
+      if (sub && Notification.permission === "granted") {
+        await saveSub(sub);
+        showPush(true);
+      }
+    } catch { showPush(false); }
+  }
+
+  $("pushButton").onclick = async () => {
+    const button = $("pushButton");
+    button.disabled = true;
+    try {
+      if (button.dataset.on) {
+        await stopPush();
+        showPush(false);
+      } else {
+        // la demande doit suivre directement le toucher (iPhone)
+        if (await Notification.requestPermission() !== "granted") {
+          return showPush(false, "Notifications refusées. Autorise EZEN dans les réglages du téléphone.");
+        }
+        const registration = await swReady;
+        const key = Uint8Array.from(atob(PUSH_KEY.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+        const sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        await saveSub(sub);
+        showPush(true);
+      }
+    } catch (error) {
+      showPush(false, "Erreur : " + error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  async function stopPush() {
+    const sub = await currentSub();
+    if (!sub) return;
+    await client.rpc("remove_push", { p_endpoint: sub.endpoint });
+    await sub.unsubscribe();
+  }
+
   function showDashboard(user) {
     if (!user) return;
     me = user;
@@ -875,6 +952,7 @@ Object.entries(links).forEach(([id, page]) => {
     listen();
     ping();
     purge();
+    refreshPush();
   }
 
   // Présence : visible seulement par les contacts
@@ -2394,6 +2472,8 @@ Object.entries(links).forEach(([id, page]) => {
   });
 
   $("logoutButton").addEventListener("click", async () => {
+    // ne plus recevoir les notifications de ce compte sur cet appareil
+    await Promise.race([stopPush().catch(() => {}), new Promise(ok => setTimeout(ok, 3000))]);
     const { error } = await client.auth.signOut();
     $("timerSheet").hidden = true;
     resetFlame();
