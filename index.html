@@ -441,6 +441,16 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
 .badges .off .fire * { animation: none; }
 #chatName, #chatDot { cursor: pointer; }
 #friendBack { width: auto; }
+/* CONFIDENTIALITÉ */
+select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color: white;
+  background: #15122e; border: 1px solid #2b2650; border-radius: 16px; }
+.badges.masked { display: block; color: #a9a4cc; }
+#timerNote { align-self: center; margin-top: 8px; font-size: 12px; color: #c3b2ff; }
+#timerNote[hidden] { display: none; }
+#timerChoices { margin: 16px 0; }
+#timerChoices button { background: #1b1640; margin-bottom: 8px; }
+#timerChoices button.on { background: linear-gradient(135deg, #8b5cff, #5b2be0); }
+.chathead { gap: 8px; }
 </style>
 </head>
 
@@ -578,6 +588,12 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
       <textarea id="profileBio" rows="3" maxlength="160" placeholder="Parle un peu de toi"></textarea>
       <button type="submit">Enregistrer</button>
     </form>
+    <div class="panel"><h3>Confidentialité</h3>
+      <label for="setOnline">Qui voit quand je suis en ligne</label>
+      <select id="setOnline"><option value="1">Mes amis</option><option value="0">Personne</option></select>
+      <label for="setBadges">Qui voit mes badges</label>
+      <select id="setBadges"><option value="1">Mes amis</option><option value="0">Personne</option></select>
+    </div>
     <div class="panel"><h3>Mes badges</h3><div class="badges" id="myBadges"></div></div>
     <div class="panel codebox">Mon code
       <strong id="myCode">…</strong>
@@ -680,9 +696,11 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
       <div id="chatDot" class="dot"><div id="chatAvatar" class="avatar"></div></div>
       <div class="who"><div class="nameline"><h2 id="chatName"></h2>
         <button type="button" id="flameChip" hidden></button></div><small id="chatStatus"></small></div>
+      <button type="button" class="round secondary" id="timerButton" aria-label="Messages éphémères"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
       <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
     </div>
     
+    <div id="timerNote" hidden></div>
     <div id="chatList"></div>
     <div id="chatMessage" class="message"></div>
     <div id="recordBar" hidden><i></i><span id="recordTime">0:00</span>
@@ -725,6 +743,13 @@ button.link { background: none; border: 0; color: #a99cff; margin: 0; padding: 8
     <div id="partyFlame"></div>
     <h3 id="partyText"></h3>
     <p id="partyName"></p>
+  </div></div>
+
+  <div id="timerSheet" class="overlay" hidden><div class="card">
+    <h3>Messages éphémères</h3>
+    <p>Les nouveaux messages disparaissent après la durée choisie.</p>
+    <div id="timerChoices"></div>
+    <button type="button" class="secondary" id="timerClose">Fermer</button>
   </div></div>
 
   <nav id="nav">
@@ -809,6 +834,7 @@ Object.entries(links).forEach(([id, page]) => {
     openMembers();
     listen();
     ping();
+    purge();
   }
 
   // Présence : visible seulement par les contacts
@@ -900,10 +926,12 @@ Object.entries(links).forEach(([id, page]) => {
     $("profileForm").reset();
     showPage("profile");
     const { data, error } = await client.from("profiles")
-      .select("username, bio, avatar_path").eq("id", me.id).single();
+      .select("username, bio, avatar_path, show_online, show_badges").eq("id", me.id).single();
     if (error) return showMessage("profileMessage", "Erreur : " + error.message);
     $("profileUsername").value = data.username;
     $("profileBio").value = data.bio;
+    $("setOnline").value = data.show_online === false ? "0" : "1";
+    $("setBadges").value = data.show_badges === false ? "0" : "1";
     setAvatar($("profileAvatar"), data);
     showStats(me.id, $("myCount"), $("myBadges"));
     loadContacts();
@@ -937,6 +965,86 @@ Object.entries(links).forEach(([id, page]) => {
     if (streak) $("flameChip").replaceChildren(flameIcon(streak.days), String(streak.days));
   }
 
+  // CONFIDENTIALITÉ
+  for (const [id, column] of [["setOnline", "show_online"], ["setBadges", "show_badges"]]) {
+    $(id).onchange = async () => {
+      clearMessage("profileMessage");
+      const { error } = await client.from("profiles")
+        .update({ [column]: $(id).value === "1" }).eq("id", me.id).select().single();
+      if (error) return showMessage("profileMessage", "Erreur : " + error.message);
+      showMessage("profileMessage", "Réglage enregistré.");
+      ping();
+    };
+  }
+
+  // MESSAGES ÉPHÉMÈRES
+  const DURATIONS = [[0, "Désactivés"], [3600, "1 heure"], [86400, "24 heures"], [604800, "7 jours"]];
+  let timer = 0;
+
+  function showTimer() {
+    $("timerNote").hidden = !timer;
+    const found = DURATIONS.find(d => d[0] === timer);
+    $("timerNote").textContent = timer && found ? "Messages éphémères : " + found[1] : "";
+    [...$("timerChoices").children].forEach(b =>
+      b.classList.toggle("on", Number(b.dataset.seconds) === timer));
+  }
+
+  async function loadTimer() {
+    const chat = friend;
+    const { data, error } = await client.rpc("get_timer",
+      { target: chat.id, is_group: !!chat.group });
+    if (friend !== chat || error) return;
+    timer = Number(data) || 0;
+    showTimer();
+  }
+
+  DURATIONS.forEach(([seconds, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.seconds = seconds;
+    button.textContent = label;
+    button.onclick = async () => {
+      const chat = friend;
+      $("timerSheet").hidden = true;
+      const { error } = await client.rpc("set_timer",
+        { target: chat.id, is_group: !!chat.group, secs: seconds });
+      if (error) return showMessage("chatMessage", "Erreur : " + error.message);
+      if (friend !== chat) return;
+      timer = seconds;
+      showTimer();
+    };
+    $("timerChoices").append(button);
+  });
+  $("timerButton").onclick = () => { loadTimer(); $("timerSheet").hidden = false; };
+  $("timerClose").onclick = () => { $("timerSheet").hidden = true; };
+
+  // efface mes messages expirés (et leurs fichiers)
+  async function purge() {
+    const { data } = await client.rpc("purge_expired");
+    const paths = Array.isArray(data) ? data.map(row => row.path) : [];
+    if (paths.length) await client.storage.from("chat").remove(paths);
+  }
+
+  // retire de l'écran les messages arrivés à échéance
+  setInterval(() => {
+    let removed = false;
+    document.querySelectorAll("#chatList .bubble[data-expires]").forEach(el => {
+      if (new Date(el.dataset.expires) <= Date.now()) {
+        loaded.delete(Number(el.dataset.id));
+        el.remove();
+        removed = true;
+      }
+    });
+    if (removed) {
+      $("sheet").hidden = true;
+      // enlever les dates restées seules
+      document.querySelectorAll("#chatList .day").forEach(label => {
+        if (!label.nextElementSibling?.classList.contains("bubble")) label.remove();
+      });
+      if (me) purge();
+    }
+  }, 5000);
+
   // PROFILS ET BADGES
   function showBadges(box, best) {
     box.replaceChildren(...TIERS.map(tier => {
@@ -955,7 +1063,9 @@ Object.entries(links).forEach(([id, page]) => {
     const { data, error } = await client.rpc("profile_stats", { target: id });
     const stats = data?.[0];
     count.hidden = !stats;
-    showBadges(badges, stats ? stats.best : 0);
+    if (stats && stats.best < 0) badges.replaceChildren("Badges masqués.");
+    else showBadges(badges, stats ? stats.best : 0);
+    badges.classList.toggle("masked", !!stats && stats.best < 0);
     if (stats) count.textContent = stats.friends + (stats.friends > 1 ? " amis" : " ami");
     return error;
   }
@@ -1413,6 +1523,7 @@ Object.entries(links).forEach(([id, page]) => {
   }
 
   function openMembers() {
+    $("timerSheet").hidden = true;
     resetFlame();
     stopRecording(false);
     friend = null;
@@ -1763,6 +1874,7 @@ Object.entries(links).forEach(([id, page]) => {
       (Date.now() - new Date(m.created_at) < 5000 ? " new" : "");
     div.dataset.id = m.id;
     div.dataset.day = day(m.created_at);
+    if (m.expires_at) div.dataset.expires = m.expires_at;
     if (m.group_id && !mine) {
       const sender = document.createElement("span");
       sender.className = "sender";
@@ -1868,7 +1980,7 @@ Object.entries(links).forEach(([id, page]) => {
       return;
     }
     const on = isOnline(friend);
-    $("chatStatus").textContent = on ? "En ligne" : "Hors ligne";
+    $("chatStatus").textContent = on ? "En ligne" : friend.last_seen ? "Hors ligne" : "";
     $("chatDot").classList.toggle("on", !!on);
   }
 
@@ -1887,8 +1999,12 @@ Object.entries(links).forEach(([id, page]) => {
     cancelReply();
     $("sheet").hidden = true;
     $("chatName").textContent = member.username;
+    timer = 0;
+    showTimer();
+    $("timerSheet").hidden = true;
     showStatus();
     showPage("chat");
+    loadTimer();
     loadChat();
   }
 
@@ -2068,6 +2184,7 @@ Object.entries(links).forEach(([id, page]) => {
 
   $("logoutButton").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
+    $("timerSheet").hidden = true;
     resetFlame();
     stopRecording(false);
     closeStory();
@@ -2094,4 +2211,3 @@ Object.entries(links).forEach(([id, page]) => {
 </script>
 </body>
 </html>
-
