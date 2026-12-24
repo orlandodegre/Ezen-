@@ -551,6 +551,18 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 #stickerGrid img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 #stickerGrid .create { font-size: 13px; border: 2px dashed #6c5bb8; }
 #stickerGrid.removing button:not(.create) { outline: 2px solid #ff4d6d; }
+/* ONGLETS, AMIS, HALO */
+#tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+#tabs button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin: 0; padding: 12px 6px; border-radius: 30px; background: #17142a; color: #a9a4cc; font-size: 14px; }
+#tabs button.on { background: linear-gradient(135deg, #7a55ff, #5b32e0); color: white; }
+#tabs svg { width: 20px; height: 20px; flex: none; }
+#members[data-tab="chats"] #storyRow, #members[data-tab="chats"] #friendList,
+#members[data-tab="stories"] #search, #members[data-tab="stories"] #memberList, #members[data-tab="stories"] #friendList,
+#members[data-tab="friends"] #search, #members[data-tab="friends"] #memberList, #members[data-tab="friends"] #storyRow { display: none; }
+#members[data-tab="stories"] #storyRow { flex-wrap: wrap; overflow: visible; gap: 16px; }
+.bubble.glow { animation: glow .7s ease-out; }
+@keyframes glow { 30% { filter: brightness(1.35) drop-shadow(0 0 12px var(--accent)); } }
 </style>
 </head>
 
@@ -708,16 +720,22 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
   </section>
 
   <!-- DISCUSSIONS -->
-  <section id="members" class="page">
+  <section id="members" class="page" data-tab="chats">
     <div class="top">
       <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
       <button class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
+    </div>
+    <div id="tabs">
+      <button type="button" data-tab="chats" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/></svg>Discussions</button>
+      <button type="button" data-tab="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Stories</button>
+      <button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><circle cx="4.5" cy="10" r="2.5"/><circle cx="19.5" cy="10" r="2.5"/><path d="M5.500 20c0-9 13-9 13 0zM0 19c0-5 3-6 6-5-2 1-3 3-3 5zM24 19c0-5-3-6-6-5 2 1 3 3 3 5z"/></svg>Amis</button>
     </div>
     <div id="storyRow"></div>
     <input id="storyFile" type="file" accept="image/*,video/*" hidden>
     <input id="search" type="search" placeholder="Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
+    <div id="friendList"></div>
   </section>
 
   <!-- PROFIL D'UN AMI -->
@@ -867,7 +885,7 @@ select { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; color
 
   <div id="themeSheet" class="overlay" hidden><div class="card">
     <h3>Thème de la discussion</h3>
-    <p>Plus votre flamme dure, plus vous débloquez de thèmes. Le thème est le même pour vous deux.</p>
+    <p>Des thèmes sont libres, les autres se débloquent avec votre flamme. Le thème est le même pour vous deux.</p>
     <div id="themeChoices"></div>
     <button type="button" class="secondary" id="themeClose">Fermer</button>
   </div></div>
@@ -1187,6 +1205,16 @@ Object.entries(links).forEach(([id, page]) => {
     [100, "Rubis",   "#6e0a24", "#150308", "#ff2d55", "#d91e48", "#990f30", "#2f0d17", "#ff2d55"],
     [365, "Phénix",  "#6a4a00", "#050505", "#ffcc33", "#8a6a10", "#5c4300", "#1d1a12", "#b8901f"]
   ];
+  // thèmes libres : numéros négatifs, toujours débloqués
+  THEMES.splice(1, 0,
+    [-1, "Sakura",  "#6e1f4a", "#150810", "#ff8fc0", "#e0529a", "#b32d74", "#2e1424", "#ff6fb0"],
+    [-2, "Menthe",  "#0b5a47", "#03140f", "#3df0b5", "#0f9c75", "#0a7055", "#0e2a22", "#1fbf90"],
+    [-3, "Lagon",   "#055a66", "#031316", "#33e1f0", "#0c93a8", "#096b80", "#0c2a30", "#19b8cc"],
+    [-4, "Forêt",   "#274d14", "#0a1205", "#8fdc4a", "#4f8f22", "#376818", "#1a2a10", "#6cb52f"],
+    [-5, "Corail",  "#7a2a22", "#160a09", "#ff7d6b", "#e2574a", "#b33a30", "#301714", "#ff6a58"],
+    [-6, "Lavande", "#3d2e78", "#0e0b1c", "#b7a2ff", "#8a6ee6", "#654bbd", "#221d3d", "#a48bff"],
+    [-7, "Minuit",  "#10276b", "#04081a", "#5b86ff", "#3459d6", "#233f9e", "#111a36", "#4c76f5"],
+    [-8, "Ardoise", "#2c3644", "#0a0c10", "#9fb2c8", "#56687f", "#3d4b5e", "#1b212b", "#7d93ad"]);
   let theme = 0, themeBest = 0;
 
   // Fond à petits dessins, coloré selon le thème
@@ -1245,7 +1273,7 @@ Object.entries(links).forEach(([id, page]) => {
       const label = document.createElement("b");
       label.textContent = name;
       const note = document.createElement("small");
-      note.textContent = open ? (days === theme ? "Choisi" : "Débloqué")
+      note.textContent = open ? (days === theme ? "Choisi" : days < 0 ? "Libre" : "Débloqué")
         : days + (days > 1 ? " jours de flamme" : " jour de flamme");
       button.append(dot, label, note);
       button.onclick = () => chooseTheme(days);
@@ -1733,6 +1761,12 @@ Object.entries(links).forEach(([id, page]) => {
     });
   }
   $("search").oninput = filterList;
+  document.querySelectorAll("#tabs button").forEach(tab => {
+    tab.onclick = () => {
+      $("members").dataset.tab = tab.dataset.tab;
+      document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === tab));
+    };
+  });
 
   let loading = 0;
   async function loadContacts() {
@@ -1754,7 +1788,7 @@ Object.entries(links).forEach(([id, page]) => {
     const byId = new Map(people.data.map(p => [p.id, p]));
     const flames = new Map((fire.data || []).map(f => [f.friend_id, f.days]));
     const remove = (id) => () => client.from("friendships").delete().eq("id", id);
-    const chats = [], invites = [];
+    const chats = [], invites = [], pals = [];
     let received = 0;
     links.data.forEach((link) => {
       const mine = link.requester_id === me.id;
@@ -1778,6 +1812,7 @@ Object.entries(links).forEach(([id, page]) => {
           el.insertBefore(flame, el.querySelector(".meta"));
         }
         el.dataset.name = person.username.toLowerCase();
+        pals.push(row(person, person.bio || "Voir le profil", [], () => openFriend(person, link.id, false)));
         chats.push([last ? last.id : 0, el]);
       } else if (mine) {
         invites.push(row(person, "Invitation envoyée", [["Annuler", remove(link.id)]]));
@@ -1806,6 +1841,7 @@ Object.entries(links).forEach(([id, page]) => {
     });
     $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
     $("inviteList").replaceChildren(...invites);
+    $("friendList").replaceChildren(...(pals.length ? pals : ["Aucun ami pour le moment. Touche + pour en inviter un."]));
     if (!invites.length) {
       const empty = document.createElement("div");
       empty.className = "panel center";
@@ -2465,7 +2501,13 @@ Object.entries(links).forEach(([id, page]) => {
     }
     loaded.set(m.id, m);
     div = document.createElement("div");
-    div.onclick = () => openSheet(loaded.get(m.id));
+    div.onclick = () => {
+      div.classList.remove("new", "glow");
+      div.offsetWidth;   // relance l'animation
+      div.classList.add("glow");
+      // le menu s'ouvre juste après, pour laisser voir le halo
+      setTimeout(() => { if (div.isConnected && loaded.has(m.id)) openSheet(loaded.get(m.id)); }, 350);
+    };
     swipe(div, m.id);
     div.className = "bubble" + (mine ? " mine" : " theirs") +
       (Date.now() - new Date(m.created_at) < 5000 ? " new" : "");
@@ -2835,6 +2877,7 @@ Object.entries(links).forEach(([id, page]) => {
     if (channel) client.removeChannel(channel);
     channel = me = friend = null;
     $("memberList").replaceChildren();
+    $("friendList").replaceChildren();
     $("inviteList").replaceChildren();
     signed.clear();
     $("chatList").replaceChildren();
