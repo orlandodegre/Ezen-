@@ -13,7 +13,7 @@ self.addEventListener("push", (e) => {
     await self.registration.showNotification(data.title || "EZEN", {
       body: data.body || "Tu as du nouveau",
       tag: data.tag, renotify: !!data.tag,
-      icon: "icon-192.png", badge: "icon-192.png"
+      icon: "icon-192.png", badge: "icon-512.png"
     });
   })());
 });
