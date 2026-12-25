@@ -712,6 +712,10 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
 #feed .menu { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 12px 0; }
 #feed #myFace { flex: none; display: flex; }
 #feed .face .avatar { display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; }
+#feed .post .pfoot button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#feed .pfoot svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linejoin: round; stroke-linecap: round; }
+#feed .pfoot button.liked svg { fill: #ff4d7d; stroke: #ff4d7d; }
 #profileSheet { position: fixed; inset: 0; z-index: 25; background: #000a; display: flex; align-items: flex-end; }
 #profileSheet .sheet { width: 100%; max-width: 480px; margin: auto auto 0; box-sizing: border-box; text-align: center;
   background: #17142d; border-radius: 26px 26px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
@@ -2078,6 +2082,23 @@ Object.entries(links).forEach(([id, page]) => {
     $("feed").append(back);
   }
 
+  const ICONS = {
+    heart: "M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.500 2.500c0 6.200-8.500 11.200-8.500 11.200z",
+    comment: "M12 4c-4.700 0-8.500 3.200-8.500 7.200 0 2.200 1.100 4.100 2.900 5.400L5.500 20.500l4.200-2.300c.7.100 1.500.2 2.300.2 4.700 0 8.500-3.200 8.500-7.200S16.700 4 12 4z",
+    share: "M14 5l7 6.500-7 6.500v-4c-5.500 0-8.500 1.800-10.500 5 0-6 3.500-10 10.500-10z"
+  };
+  function withIcon(name, button) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", ICONS[name]);
+    svg.append(path);
+    button.prepend(svg);
+    return button;
+  }
+
   async function authors(ids) {
     const found = await client.rpc("feed_profiles", { ids });
     if (!found.error && found.data) return found;
@@ -2192,14 +2213,14 @@ Object.entries(links).forEach(([id, page]) => {
         make("span", "", reacted.length ? top + " " + reacted.length : ""),
         make("span", "", replies.length + (replies.length > 1 ? " commentaires" : " commentaire")));
       const footer = make("div", "pfoot",
-        action((own ? own.emoji : "👍") + " J'aime", own ? "liked" : "", async () => { picker.hidden = !picker.hidden; }),
-        action("💬 Commenter", "", toggleThread),
-        action("↪ Partager", "", async () => {
+        withIcon("heart", action("J'aime", own ? "liked" : "", async () => { picker.hidden = !picker.hidden; })),
+        withIcon("comment", action("Commenter", "", toggleThread)),
+        withIcon("share", action("Partager", "", async () => {
           const text = post.content + "\n— " + author.username + " sur EZEN " + location.origin + location.pathname;
           if (navigator.share) return navigator.share({ text }).catch(() => {});
           await navigator.clipboard.writeText(text);
           showMessage("feedMessage", "Copié !");
-        }));
+        })));
       return make("article", "post", head, menu, make("p", post.bg ? "themed bg" + post.bg : "", post.content),
         make("span", "tag", post.topic), stats, footer, picker, thread);
     }));
