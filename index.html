@@ -739,6 +739,13 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
   border: 1px solid #ffffff66; padding: 12px 16px; font-size: 16px; user-select: text; -webkit-user-select: text; }
 #storyReply form button { flex: none; width: auto; margin: 0; padding: 0 18px; border-radius: 24px; }
 #replySent { text-align: center; color: white; font-size: 13px; margin-bottom: 6px; }
+
+/* MENU DE DISCUSSION ET BLOCAGE */
+#chatMenu button { margin-bottom: 6px; }
+#chatMenu button.danger { color: #ff6b81; }
+#blockedList > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+#blockedList strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#blockedList button { width: auto; margin: 0; padding: 8px 14px; }
 </style>
 </head>
 
@@ -893,6 +900,7 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
       <small>Donne-le à un ami pour qu'il t'ajoute.</small>
       <button type="button" class="secondary" id="copyCode">Copier mon code</button>
     </div>
+    <div class="panel" id="blockedPanel" hidden><h3>Personnes bloquées</h3><div id="blockedList"></div></div>
     <button class="secondary" id="logoutButton">Se déconnecter</button>
   </section>
 
@@ -919,17 +927,15 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <div id="memberList"></div>
     <div id="friendList"></div>
     <div id="feed">
-      <div id="topics"></div>
       <form id="postForm">
         <div class="write">
           <span id="myFace"></span>
-          <textarea id="postText" rows="1" maxlength="500" placeholder="À quoi tu penses ?" required></textarea>
+          <textarea id="postText" rows="1" maxlength="500" placeholder="Note ta pensée du jour" required></textarea>
           <button type="submit" id="postSend" aria-label="Publier"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7zM21 3L10 13.500"/></svg></button>
         </div>
         <div class="tools">
           <button type="button" id="themeTool">🎨 Thème</button>
           <button type="button" id="moodTool">😊 Humeur</button>
-          <select id="postTopic" aria-label="Centre d'intérêt"></select>
         </div>
         <div id="postEmojis" class="hidden"></div>
         <div id="postThemes" class="hidden"></div>
@@ -1023,7 +1029,7 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
         <button type="button" id="flameChip" hidden></button></div><small id="chatStatus"></small></div>
       <button type="button" class="round secondary" id="themeButton" aria-label="Thème de la discussion" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.3-2.800 1.900-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 11h.01M10.500 7.500h.01M15 8h.01"/></svg></button>
       <button type="button" class="round secondary" id="timerButton" aria-label="Messages éphémères"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
-      <button class="round secondary" id="removeContact" aria-label="Retirer ce contact">⋮</button>
+      <button class="round secondary" id="removeContact" aria-label="Options de la discussion">⋮</button>
     </div>
     
     <div id="timerNote" hidden></div>
@@ -1100,6 +1106,11 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <p>Des thèmes sont libres, les autres se débloquent avec votre flamme. Le thème est le même pour vous deux.</p>
     <div id="themeChoices"></div>
     <button type="button" class="secondary" id="themeClose">Fermer</button>
+  </div></div>
+
+  <div id="chatMenu" class="overlay" hidden><div class="card">
+    <h3 id="chatMenuTitle"></h3>
+    <div id="chatMenuButtons"></div>
   </div></div>
 
   <div id="timerSheet" class="overlay" hidden><div class="card">
@@ -1641,7 +1652,7 @@ Object.entries(links).forEach(([id, page]) => {
     clearMessage("friendMessage");
     showPage("friendprofile");
     const [flames, fresh] = await Promise.all([
-      client.rpc("streaks"),
+      streaks(),
       client.from("profiles").select("id, username, bio, avatar_path, last_seen")
         .eq("id", person.id).maybeSingle()
     ]);
@@ -1967,7 +1978,7 @@ Object.entries(links).forEach(([id, page]) => {
     sendingReply = true;
     const note = $("replySent");
     const { error } = await client.from("messages")
-      .insert({ recipient_id: to, content: "↩ Ta story : " + text });
+      .insert({ recipient_id: to, content: "Réponse à ta story : " + text });
     sendingReply = false;
     note.textContent = error ? "Erreur : " + error.message : "Réponse envoyée ✓";
     note.hidden = false;
@@ -2054,10 +2065,7 @@ Object.entries(links).forEach(([id, page]) => {
   };
 
   // DÉCOUVRIR
-  const TOPICS = ["💭 Pensées", "⚽ Football", "🏀 Basket", "🏃 Sport", "💃 Danse", "🎵 Musique", "📰 Infos",
-    "🎮 Jeux vidéo", "🎬 Films et séries", "😂 Humour", "👗 Mode", "💇 Beauté", "🍲 Cuisine", "📚 Études",
-    "💼 Business", "📱 Tech", "🎨 Art", "✈️ Voyage", "🚗 Autos et motos", "🐾 Animaux"];
-  let topic = "", feedTurn = 0, theme_ = 0;
+  let feedTurn = 0, theme_ = 0;
   const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
   const openedPosts = new Set();
 
@@ -2081,20 +2089,6 @@ Object.entries(links).forEach(([id, page]) => {
   }
 
   const check = ({ error }) => { if (error) throw error; };
-
-  function drawTopics() {
-    $("topics").replaceChildren(...["", ...TOPICS].map(name => {
-      const button = action(name || "✨ Tout", name === topic ? "on" : "", async () => {
-        topic = name;
-        if (name) $("postTopic").value = name;
-        [...$("topics").children].forEach(b => b.classList.toggle("on", b === button));
-        await loadFeed();
-      });
-      return button;
-    }));
-  }
-  $("postTopic").replaceChildren(...TOPICS.map(name => new Option(name, name)));
-  drawTopics();
 
   function chooseBg(number) {
     theme_ = number;
@@ -2187,9 +2181,7 @@ Object.entries(links).forEach(([id, page]) => {
 
   async function loadFeed() {
     const turn = ++feedTurn;
-    let query = client.from("posts").select("*");
-    if (topic) query = query.eq("topic", topic);
-    const posts = await query.order("id", { ascending: false }).limit(50);
+    const posts = await client.from("posts").select("*").order("id", { ascending: false }).limit(50);
     if (turn !== feedTurn || !me) return;
     if (posts.error) return showMessage("feedMessage", "Erreur : " + posts.error.message);
     const ids = posts.data.map(p => p.id);
@@ -2206,6 +2198,10 @@ Object.entries(links).forEach(([id, page]) => {
     if (turn !== feedTurn || !me) return;
     const failed = people.error;
     if (failed) return showMessage("feedMessage", "Erreur : " + failed.message);
+    const hidden = await blockedIds();
+    if (turn !== feedTurn || !me) return;
+    posts.data = posts.data.filter(p => !hidden.has(p.user_id));
+    comments.data = comments.data.filter(c => !hidden.has(c.user_id));
     const byId = new Map(people.data.map(p => [p.id, p]));
     const known = new Set(links.data.flatMap(l => [l.requester_id, l.addressee_id]));
     $("myFace").replaceChildren(feedFace(byId.get(me.id) || { username: "Moi" }));
@@ -2295,7 +2291,7 @@ Object.entries(links).forEach(([id, page]) => {
           showMessage("feedMessage", "Copié !");
         })));
       return make("article", "post", head, menu, make("p", post.bg ? "themed bg" + post.bg : "", post.content),
-        make("span", "tag", post.topic), stats, footer, picker, thread);
+        stats, footer, picker, thread);
     }));
     if (!posts.data.length) $("postList").replaceChildren("Rien ici pour le moment. Sois le premier à publier !");
   }
@@ -2309,13 +2305,114 @@ Object.entries(links).forEach(([id, page]) => {
   handleForm("postForm", "feedMessage", null, async () => {
     const content = $("postText").value.trim();
     if (!content) return;
-    const chosen = $("postTopic").value;
-    check(await client.from("posts").insert({ topic: chosen, content, bg: theme_ }));
+    check(await client.from("posts").insert({ topic: "Pensées", content, bg: theme_ }));
     $("postText").value = "";
     chooseBg(0);
-    if (topic && topic !== chosen) { topic = chosen; drawTopics(); }
     await loadFeed();
   });
+
+  // FLAMMES, BLOCAGE ET SIGNALEMENT
+  async function streaks() {
+    const [result, off] = await Promise.all([client.rpc("streaks"), client.from("flame_off").select("*")]);
+    const stopped = new Set((off.data || []).map(x => x.user_id === me.id ? x.friend_id : x.user_id));
+    return { ...result, data: (result.data || []).filter(f => !stopped.has(f.friend_id)) };
+  }
+
+  async function blockedIds() {
+    const { data } = await client.from("blocks").select("*").eq("blocker_id", me.id);
+    return new Set((data || []).map(b => b.blocked_id));
+  }
+
+  function menuButtons(title, buttons) {
+    $("chatMenuTitle").textContent = title;
+    $("chatMenuButtons").replaceChildren(...buttons.map(([label, run, danger]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = danger ? "secondary danger" : "secondary";
+      button.textContent = label;
+      button.onclick = async () => {
+        button.disabled = true;
+        try { await run(); }
+        catch (error) { $("chatMenu").hidden = true; showMessage("chatMessage", "Erreur : " + error.message); }
+        button.disabled = false;
+      };
+      return button;
+    }));
+    $("chatMenu").hidden = false;
+  }
+
+  async function openChatMenu() {
+    const person = friend, link = linkId;
+    const { data } = await client.from("flame_off").select("*");
+    if (friend !== person) return;
+    const rows = (data || []).filter(x => x.user_id === person.id || x.friend_id === person.id);
+    const mine = rows.some(x => x.user_id === me.id);
+    const theirs = rows.some(x => x.user_id === person.id);
+    const close = () => { $("chatMenu").hidden = true; };
+    const done = (text) => { close(); showMessage("chatMessage", text); };
+
+    const flames = [mine ? "Réactiver les flammes" : "Désactiver les flammes", async () => {
+      const { error } = mine
+        ? await client.from("flame_off").delete().eq("user_id", me.id).eq("friend_id", person.id)
+        : await client.from("flame_off").insert({ friend_id: person.id });
+      if (error) throw error;
+      resetFlame();
+      await loadFlame();
+      done(!mine ? "Flammes désactivées pour cette discussion."
+        : theirs ? person.username + " a aussi désactivé les flammes." : "Flammes réactivées.");
+    }];
+
+    menuButtons(person.username, [
+      flames,
+      ["Retirer ce contact", async () => {
+        if (!confirm("Retirer ce contact ?")) return;
+        const { error } = await client.from("friendships").delete().eq("id", link);
+        if (error) throw error;
+        close();
+        openMembers();
+      }],
+      ["Bloquer", async () => {
+        if (!confirm("Bloquer " + person.username + " ? Vous ne pourrez plus vous écrire.")) return;
+        const { error } = await client.rpc("block_user", { target: person.id });
+        if (error) throw error;
+        close();
+        openMembers();
+      }, true],
+      ["Signaler", async () => menuButtons("Pourquoi signaler ?", [
+        ...["Insultes ou harcèlement", "Contenu choquant", "Faux compte", "Arnaque", "Autre"].map(reason =>
+          [reason, async () => {
+            const { error } = await client.from("user_reports").insert({ reported_id: person.id, reason });
+            if (error) throw error;
+            done("Merci, c'est signalé.");
+          }]),
+        ["Annuler", async () => close()]
+      ]), true],
+      ["Fermer", async () => close()]
+    ]);
+  }
+
+  async function loadBlocked() {
+    const ids = [...await blockedIds()];
+    $("blockedPanel").hidden = !ids.length;
+    if (!ids.length) return;
+    const people = await authors(ids);
+    $("blockedList").replaceChildren(...(people.data || []).map(person => {
+      const line = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = person.username;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = "Débloquer";
+      button.onclick = async () => {
+        await client.from("blocks").delete().eq("blocker_id", me.id).eq("blocked_id", person.id);
+        loadBlocked();
+      };
+      line.append(name, button);
+      return line;
+    }));
+  }
+  document.querySelectorAll('[data-go="profile"]').forEach(el => el.addEventListener("click", () => loadBlocked()));
 
   // CONTACTS ET INVITATIONS
   const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -2393,7 +2490,7 @@ Object.entries(links).forEach(([id, page]) => {
       client.from("profiles").select("id, username, bio, avatar_path, last_seen").neq("id", me.id),
       client.from("invite_codes").select("code").eq("user_id", me.id).single(),
       client.from("messages").select("*").order("id", { ascending: false }).limit(500),
-      client.rpc("streaks"),
+      streaks(),
       client.from("groups").select("*"),
       client.from("group_members").select("*").eq("user_id", me.id)
     ]);
@@ -2488,7 +2585,7 @@ Object.entries(links).forEach(([id, page]) => {
   function openMembers() {
     playing?.pause();
     hideTyping();
-    $("timerSheet").hidden = $("themeSheet").hidden = true;
+    $("timerSheet").hidden = $("themeSheet").hidden = $("chatMenu").hidden = true;
     closeStickers();
     resetFlame();
     stopRecording(false);
@@ -2529,13 +2626,10 @@ Object.entries(links).forEach(([id, page]) => {
     }
   };
 
-  $("removeContact").onclick = async () => {
+  $("removeContact").onclick = () => {
     stopRecording(false);
     if (friend.group) return openGroupInfo();
-    if (!confirm("Retirer ce contact ?")) return;
-    const { error } = await client.from("friendships").delete().eq("id", linkId);
-    if (error) return showMessage("chatMessage", "Erreur : " + error.message);
-    openMembers();
+    openChatMenu();
   };
 
   // GROUPES
@@ -3255,7 +3349,7 @@ Object.entries(links).forEach(([id, page]) => {
   async function loadFlame() {
     const to = friend;
     if (!to || to.group) return;
-    const { data } = await client.rpc("streaks");
+    const { data } = await streaks();
     if (friend !== to) return;
     streak = (data || []).find(f => f.friend_id === to.id) || null;
     showChip();
@@ -3293,7 +3387,7 @@ Object.entries(links).forEach(([id, page]) => {
     hideTyping();
     lastTyping = 0;
     playing?.pause();
-    $("timerSheet").hidden = true;
+    $("timerSheet").hidden = $("chatMenu").hidden = true;
     showStatus();
     $("themeSheet").hidden = true;
     closeStickers();
