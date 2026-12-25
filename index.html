@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07061a">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>EZEN - Connectés autrement</title>
@@ -836,6 +836,52 @@ nav#nav #unreadTotal[hidden] { display: none; }
 #profile .menurow[aria-expanded="true"]::after { transform: rotate(90deg); }
 #profile .fold:not(.open) { display: none; }
 #profile .menurow:has(+ #blockedPanel[hidden]) { display: none; }
+
+/* ACCUEIL ET CONNEXION */
+body:not(.app) header { display: none; }
+.home { padding-top: 0; }
+.home .wordmark { text-align: left; font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+.home .wordmark span { color: #a855f7; }
+.scene { position: relative; height: 340px; max-width: 400px; margin: 0 auto; }
+.flametile { display: flex; align-items: center; justify-content: center; width: 136px; height: 136px; border-radius: 36%;
+  background: linear-gradient(145deg, #7c3aed, #4c1d95 60%, #2e1065); box-shadow: 0 18px 55px #6d28d988; border: 1px solid #a78bfa55; }
+.flametile svg { width: 58%; height: 58%; fill: #f1ebff; }
+.scene .flametile { position: absolute; left: calc(50% - 68px); top: 108px; transform: rotate(-7deg); }
+.bubble-card { position: absolute; display: flex; align-items: center; gap: 9px; padding: 9px 13px 9px 9px; border-radius: 20px;
+  background: #1a1536ee; border: 1px solid #ffffff1c; box-shadow: 0 14px 30px #0007; text-align: left; font-size: 13px;
+  animation: floaty 5s ease-in-out infinite; }
+.bubble-card i { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 13px;
+  background: #5b21b6; font-style: normal; font-weight: bold; }
+.bubble-card small { display: block; color: #b7b2d8; font-size: 12px; }
+.bubble-card.b1 { left: 0; top: 16px; rotate: -4deg; }
+.bubble-card.b2 { right: 0; top: 70px; rotate: 5deg; animation-delay: -1.2s; }
+.bubble-card.b3 { left: 0; top: 240px; rotate: 4deg; animation-delay: -2.4s; }
+.bubble-card.b4 { right: 0; top: 270px; rotate: -5deg; animation-delay: -3.6s; }
+.bubble-card.b2 i { background: #7c3aed; }
+.bubble-card.b3 i { background: #86198f; }
+.bubble-card.b4 i { background: #4338ca; }
+@keyframes floaty { 50% { translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .bubble-card { animation: none; } }
+.home h1 { margin: 8px 0 12px; font-size: 36px; line-height: 1.1; letter-spacing: -1px; }
+.home h1 span { color: #a78bfa; }
+.home p { margin: 0 0 22px; color: #b7b2d8; font-size: 15px; line-height: 1.5; }
+.home > button, .auth form button[type="submit"] { min-height: 54px; border-radius: 20px; }
+#goSignup, .auth form button[type="submit"] { background: linear-gradient(135deg, #7c3aed, #4c1d95); box-shadow: 0 10px 26px #5b21b666; }
+#goLogin { background: #ffffff0d; border: 1px solid #ffffff1f; }
+.auth .brand.flametile { width: 84px; height: 84px; margin: 24px auto 18px; letter-spacing: 0; }
+.auth input { box-sizing: border-box; width: 100%; min-height: 54px; border-radius: 18px; background-color: #ffffff0d;
+  border: 1px solid #ffffff17; font-size: 16px; padding-left: 48px; background-repeat: no-repeat; background-position: 17px center;
+  background-size: 20px; }
+.auth input[type="email"] { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23a79fd6%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M4%207l8%206%208-6%27/%3E%3C/svg%3E"); }
+.auth input[id$="Password"], .auth input[id$="Confirm"] { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23a79fd6%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%279%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M8%2011V8a4%204%200%200%201%208%200v3%27/%3E%3C/svg%3E"); }
+.auth input[id$="Username"] { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23a79fd6%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4.5%2020.500c0-4.500%203.300-6.500%207.500-6.500s7.500%202%207.500%206.500%27/%3E%3C/svg%3E"); }
+.pwbox { position: relative; margin-bottom: 12px; }
+.pwbox input { margin: 0; }
+.pwbox input { padding-right: 52px; }
+.pwbox button { position: absolute; right: 6px; top: 0; bottom: 0; margin: auto; width: 42px; height: 42px; padding: 0;
+  display: flex; align-items: center; justify-content: center; background: none; border: 0; box-shadow: none; color: #a79fd6; }
+.pwbox button.on { color: #c4b5fd; background: #7c3aed33; border-radius: 14px; }
+.auth .links a { color: #b49bff; }
 </style>
 </head>
 
@@ -850,17 +896,23 @@ nav#nav #unreadTotal[hidden] { display: none; }
 
   <!-- ACCUEIL -->
   <section id="home" class="page active home">
-    <div class="hero">EZEN<span>.</span></div>
-    <h1>Connectés autrement</h1>
-    <p>Discute, partage tes moments et garde la flamme avec tes proches.</p>
-    <div class="chips"><span>Discussions privées</span><span>Stories</span><span>Flammes</span></div>
+    <div class="wordmark">EZEN<span>.</span></div>
+    <div class="scene" aria-hidden="true">
+      <div class="flametile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c1 4.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.6-5 3.2-6.8 0 2 1 3.2 2.1 3.6C9.500 8 11.500 5.500 12.500 2z"/></svg></div>
+      <div class="bubble-card b1"><i>M</i><span><b>Marie</b><small>Tu viens ce soir ?</small></span></div>
+      <div class="bubble-card b2"><i>W</i><span><b>Woendy</b><small>12 jours de flammes</small></span></div>
+      <div class="bubble-card b3"><i>N</i><span><b>Nourra</b><small>a publié une story</small></span></div>
+      <div class="bubble-card b4"><i>O</i><span><b>Orlando</b><small>a aimé ta pensée</small></span></div>
+    </div>
+    <h1>Connectés<br><span>autrement.</span></h1>
+    <p>Discute, partage ta pensée du jour et garde la flamme avec tes proches.</p>
     <button id="goSignup">Créer un compte</button>
-    <button class="secondary" id="goLogin">Se connecter</button>
+    <button class="secondary" id="goLogin">J'ai déjà un compte</button>
   </section>
 
   <!-- INSCRIPTION -->
   <section id="signup" class="page auth">
-    <div class="brand">EZEN.</div>
+    <div class="brand flametile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c1 4.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.6-5 3.2-6.8 0 2 1 3.2 2.1 3.6C9.500 8 11.500 5.500 12.500 2z"/></svg></div>
     <h2>Créer un compte</h2>
     <p class="subtitle">Rejoins la communauté EZEN.</p>
 
@@ -894,7 +946,7 @@ nav#nav #unreadTotal[hidden] { display: none; }
 
   <!-- CONNEXION -->
   <section id="login" class="page auth">
-    <div class="brand">EZEN.</div>
+    <div class="brand flametile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c1 4.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.6-5 3.2-6.8 0 2 1 3.2 2.1 3.6C9.500 8 11.500 5.500 12.500 2z"/></svg></div>
     <h2>Content de te revoir !</h2>
     <p class="subtitle">Connecte-toi à ton compte EZEN.</p>
 
@@ -921,7 +973,7 @@ nav#nav #unreadTotal[hidden] { display: none; }
 
   <!-- MOT DE PASSE OUBLIE -->
   <section id="reset" class="page auth">
-    <div class="brand">EZEN.</div>
+    <div class="brand flametile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c1 4.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.6-5 3.2-6.8 0 2 1 3.2 2.1 3.6C9.500 8 11.500 5.500 12.500 2z"/></svg></div>
     <h2>Mot de passe oublié</h2>
     <p class="subtitle">
       Entre ton adresse e-mail pour recevoir un lien de réinitialisation.
@@ -945,7 +997,7 @@ nav#nav #unreadTotal[hidden] { display: none; }
 
   <!-- NOUVEAU MOT DE PASSE -->
   <section id="newpassword" class="page auth">
-    <div class="brand">EZEN.</div>
+    <div class="brand flametile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c1 4.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.6-5 3.2-6.8 0 2 1 3.2 2.1 3.6C9.500 8 11.500 5.500 12.500 2z"/></svg></div>
     <h2>Nouveau mot de passe</h2>
     <p class="subtitle">Choisis ton nouveau mot de passe.</p>
     <div id="newMessage" class="message"></div>
@@ -1246,6 +1298,22 @@ function showPage(name) {
   document.body.classList.toggle("app", inApp);
   document.getElementById("nav")?.classList.toggle("show", inApp && !["chat", "newgroup", "groupinfo", "friendprofile"].includes(name));
 }
+
+document.querySelectorAll('.auth input[type="password"]').forEach(input => {
+  const box = document.createElement("div");
+  box.className = "pwbox";
+  input.before(box);
+  const eye = document.createElement("button");
+  eye.type = "button";
+  eye.setAttribute("aria-label", "Afficher le mot de passe");
+  eye.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.500"/></svg>';
+  eye.onclick = () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    eye.classList.toggle("on", show);
+  };
+  box.append(input, eye);
+});
 
 const links = {
   goSignup: "signup", goLogin: "login",
