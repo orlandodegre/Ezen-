@@ -618,6 +618,59 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
   width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 4px solid #ffffff33;
   border-top-color: #8b5cf6; animation: storySpin .8s linear infinite; }
 @keyframes storySpin { to { transform: rotate(360deg); } }
+
+/* DÉCOUVRIR */
+#tabs { gap: 5px; }
+#tabs button { flex-direction: column; gap: 3px; border-radius: 18px; padding: 9px 3px; font-size: 11.5px; position: relative; }
+#tabs .badge { position: absolute; top: 2px; right: 4px; }
+#feed { display: none; }
+#members[data-tab="feed"] #feed { display: block; }
+#members[data-tab="feed"] #storyRow, #members[data-tab="feed"] #search, #members[data-tab="feed"] #memberList,
+#members[data-tab="feed"] #friendList, #members[data-tab="feed"] #membersMessage { display: none; }
+#topics { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+#topics button { flex: none; width: auto; margin: 0; padding: 8px 14px; border-radius: 20px; background: #17142a;
+  color: #a9a4cc; font-size: 13px; }
+#topics button.on { background: #6c3bff; color: white; }
+#postForm { background: #15122e; border-radius: 18px; padding: 10px; margin-bottom: 12px; }
+#postForm textarea, #postForm select { width: 100%; box-sizing: border-box; margin: 0 0 8px; }
+#postForm button { margin: 0; }
+.post { background: #15122e; border: 1px solid #2b2650; border-radius: 18px; padding: 12px; margin-bottom: 10px; }
+.post .phead, .comment { display: flex; align-items: center; gap: 9px; }
+.post .avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border-radius: 50%; overflow: hidden; font-weight: bold; }
+.post .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.post .who { flex: 1; min-width: 0; }
+.post .who small { display: block; color: #a9a4cc; font-size: 11px; }
+.post p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0; }
+.post button { width: auto; margin: 0; padding: 6px 11px; font-size: 12px; border-radius: 14px; background: #252042; }
+.post button.liked { background: #d6336c; color: white; }
+.post .pfoot { display: flex; gap: 8px; align-items: center; }
+.post button.quiet { margin-left: auto; background: none; color: #a9a4cc; }
+.comment { align-items: flex-start; margin-top: 10px; font-size: 13px; }
+.comment .avatar { width: 28px; height: 28px; font-size: 12px; }
+.comment p { margin: 2px 0 0; }
+.comment button.quiet { padding: 2px 4px; }
+.post form { display: flex; gap: 8px; margin-top: 10px; }
+.post form input { flex: 1; min-width: 0; margin: 0; }
+.post p.themed, #postText.themed { min-height: 150px; border-radius: 16px; border: 0; padding: 18px; color: white;
+  font-size: 21px; font-weight: bold; text-align: center; }
+.post p.themed { display: flex; align-items: center; justify-content: center; }
+#postText.themed::placeholder { color: #ffffffcc; }
+.bg1 { background: linear-gradient(135deg, #7a55ff, #e0529c) !important; }
+.bg2 { background: linear-gradient(135deg, #ff7a18, #c81d4e) !important; }
+.bg3 { background: linear-gradient(135deg, #0f9b6c, #0b5d7a) !important; }
+.bg4 { background: linear-gradient(135deg, #1d8cf8, #3a2fd0) !important; }
+.bg5 { background: linear-gradient(135deg, #e0284f, #6a1b9a) !important; }
+.bg6 { background: linear-gradient(135deg, #3b3b4f, #07070c) !important; }
+.bg7 { background: linear-gradient(135deg, #b8860b, #7a3e00) !important; }
+#postThemes, #postEmojis, .reactions { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+#postThemes button { width: 30px; height: 30px; margin: 0; padding: 0; border-radius: 50%; background: #252042;
+  border: 2px solid transparent; }
+#postThemes button.on { border-color: white; }
+#postEmojis button { width: auto; margin: 0; padding: 4px 6px; font-size: 20px; background: none; }
+.reactions { margin: 8px 0 0; }
+.post .reactions[hidden] { display: none; }
+.post .reactions button { font-size: 22px; padding: 5px 8px; }
 </style>
 </head>
 
@@ -788,6 +841,7 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <div id="tabs">
       <button type="button" data-tab="chats" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 8.5 0 1 1-4.2 16L3 20.5l1.4-4.3A8.5 8.5 0 0 1 12 3z"/></svg>Discussions<span class="badge" id="unreadTotal" hidden></span></button>
       <button type="button" data-tab="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Stories</button>
+      <button type="button" data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg>Découvrir</button>
       <button type="button" data-tab="friends"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><circle cx="4.5" cy="10" r="2.5"/><circle cx="19.5" cy="10" r="2.5"/><path d="M5.500 20c0-9 13-9 13 0zM0 19c0-5 3-6 6-5-2 1-3 3-3 5zM24 19c0-5-3-6-6-5 2 1 3 3 3 5z"/></svg>Amis</button>
     </div>
     <div id="storyRow"></div>
@@ -796,6 +850,18 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
     <div id="friendList"></div>
+    <div id="feed">
+      <div id="topics"></div>
+      <form id="postForm">
+        <textarea id="postText" rows="2" maxlength="500" placeholder="Partage une pensée, visible par tous les inscrits..." required></textarea>
+        <div id="postEmojis"></div>
+        <div id="postThemes"></div>
+        <select id="postTopic" aria-label="Centre d'intérêt"></select>
+        <button type="submit">Publier</button>
+      </form>
+      <div id="feedMessage" class="message"></div>
+      <div id="postList"></div>
+    </div>
   </section>
 
   <!-- PROFIL D'UN AMI -->
@@ -1854,6 +1920,193 @@ Object.entries(links).forEach(([id, page]) => {
       $("storyFile").value = "";
     }
   };
+
+  // DÉCOUVRIR
+  const TOPICS = ["💭 Pensées", "⚽ Football", "🏀 Basket", "🏃 Sport", "💃 Danse", "🎵 Musique", "📰 Infos",
+    "🎮 Jeux vidéo", "🎬 Films et séries", "😂 Humour", "👗 Mode", "💇 Beauté", "🍲 Cuisine", "📚 Études",
+    "💼 Business", "📱 Tech", "🎨 Art", "✈️ Voyage", "🚗 Autos et motos", "🐾 Animaux"];
+  let topic = "", feedTurn = 0, theme_ = 0;
+  const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
+  const openedPosts = new Set();
+
+  function make(tag, className, ...children) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.append(...children);
+    return el;
+  }
+
+  function action(label, className, run) {
+    const button = make("button", className, label);
+    button.type = "button";
+    button.onclick = async () => {
+      button.disabled = true;
+      try { await run(); }
+      catch (error) { showMessage("feedMessage", "Erreur : " + error.message); }
+      button.disabled = false;
+    };
+    return button;
+  }
+
+  const check = ({ error }) => { if (error) throw error; };
+
+  function drawTopics() {
+    $("topics").replaceChildren(...["", ...TOPICS].map(name => {
+      const button = action(name || "✨ Tout", name === topic ? "on" : "", async () => {
+        topic = name;
+        if (name) $("postTopic").value = name;
+        [...$("topics").children].forEach(b => b.classList.toggle("on", b === button));
+        await loadFeed();
+      });
+      return button;
+    }));
+  }
+  $("postTopic").replaceChildren(...TOPICS.map(name => new Option(name, name)));
+  drawTopics();
+
+  function chooseBg(number) {
+    theme_ = number;
+    $("postText").className = number ? "themed bg" + number : "";
+    [...$("postThemes").children].forEach((b, i) => b.classList.toggle("on", i === number));
+  }
+  $("postThemes").replaceChildren(...[0, 1, 2, 3, 4, 5, 6, 7].map(number => {
+    const button = action("", number ? "bg" + number : "", async () => chooseBg(number));
+    button.setAttribute("aria-label", number ? "Thème " + number : "Sans thème");
+    return button;
+  }));
+  chooseBg(0);
+  $("postEmojis").replaceChildren(...["😀", "😂", "😍", "😎", "😢", "😡", "🙏", "🔥", "🎉", "❤️", "👍", "⚽"].map(emoji =>
+    action(emoji, "", async () => {
+      const text = $("postText");
+      if (text.value.length + emoji.length > 500) return;
+      text.setRangeText(emoji, text.selectionStart, text.selectionEnd, "end");
+    })));
+
+  async function report(kind, id) {
+    if (!confirm("Signaler ce message ?")) return;
+    const { error } = await client.from("reports").insert({ kind, target_id: id });
+    if (error && error.code !== "23505") throw error;   // déjà signalé : pas grave
+    showMessage("feedMessage", "Merci, c'est signalé.");
+  }
+
+  async function loadFeed() {
+    const turn = ++feedTurn;
+    let query = client.from("posts").select("*");
+    if (topic) query = query.eq("topic", topic);
+    const posts = await query.order("id", { ascending: false }).limit(50);
+    if (turn !== feedTurn || !me) return;
+    if (posts.error) return showMessage("feedMessage", "Erreur : " + posts.error.message);
+    const ids = posts.data.map(p => p.id);
+    const [likes, comments, people, links] = await Promise.all([
+      client.from("post_likes").select("*").in("post_id", ids),
+      client.from("post_comments").select("*").in("post_id", ids).order("id"),
+      client.from("profiles").select("id, username, avatar_path"),
+      client.from("friendships").select("*")
+    ]);
+    if (turn !== feedTurn || !me) return;
+    const failed = likes.error || comments.error || people.error || links.error;
+    if (failed) return showMessage("feedMessage", "Erreur : " + failed.message);
+    const byId = new Map(people.data.map(p => [p.id, p]));
+    const known = new Set(links.data.flatMap(l => [l.requester_id, l.addressee_id]));
+    const face = (person) => {
+      const avatar = make("span", "avatar");
+      setAvatar(avatar, person);
+      return avatar;
+    };
+
+    $("postList").replaceChildren(...posts.data.map(post => {
+      const author = byId.get(post.user_id) || { username: "Membre" };
+      const mine = post.user_id === me.id;
+      const when = make("small", "", post.topic + " · " + day(post.created_at) + " à " + hour(post.created_at));
+      const head = make("div", "phead", face(author), make("div", "who", make("strong", "", author.username), when));
+      if (!mine && !known.has(post.user_id)) {
+        head.append(action("+ Ajouter", "", async () => {
+          check(await client.rpc("add_friend", { target: post.user_id }));
+          showMessage("feedMessage", "Demande d'ami envoyée à " + author.username + ".");
+          await loadFeed();
+        }));
+      }
+
+      const reacted = likes.data.filter(l => l.post_id === post.id);
+      const own = reacted.find(l => l.user_id === me.id);
+      const top = REACTIONS.filter(e => reacted.some(l => l.emoji === e)).join("");
+      const picker = make("div", "reactions", ...REACTIONS.map(emoji =>
+        action(emoji, own?.emoji === emoji ? "liked" : "", async () => {
+          if (own) check(await client.from("post_likes").delete().eq("post_id", post.id).eq("user_id", me.id));
+          if (own?.emoji !== emoji) check(await client.from("post_likes").insert({ post_id: post.id, emoji }));
+          await loadFeed();
+        })));
+      picker.hidden = true;
+      const replies = comments.data.filter(c => c.post_id === post.id);
+      const thread = make("div", "");
+      thread.hidden = !openedPosts.has(post.id);
+
+      replies.forEach(reply => {
+        const who = byId.get(reply.user_id) || { username: "Membre" };
+        const own = reply.user_id === me.id;
+        thread.append(make("div", "comment", face(who),
+          make("div", "who", make("strong", "", who.username), make("p", "", reply.content)),
+          action(own ? "Supprimer" : "Signaler", "quiet", async () => {
+            if (!own) return report("comment", reply.id);
+            if (!confirm("Supprimer ce commentaire ?")) return;
+            check(await client.from("post_comments").delete().eq("id", reply.id));
+            await loadFeed();
+          })));
+      });
+
+      const input = document.createElement("input");
+      input.placeholder = "Écrire un commentaire...";
+      input.maxLength = 300;
+      input.required = true;
+      const send = make("button", "", "Envoyer");
+      const form = make("form", "", input, send);
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        send.disabled = true;
+        const { error } = await client.from("post_comments").insert({ post_id: post.id, content: input.value.trim() });
+        send.disabled = false;
+        if (error) return showMessage("feedMessage", "Erreur : " + error.message);
+        await loadFeed();
+      };
+      thread.append(form);
+
+      const footer = make("div", "pfoot",
+        action(reacted.length ? top + " " + reacted.length : "👍 Réagir", own ? "liked" : "", async () => {
+          picker.hidden = !picker.hidden;
+        }),
+        action("💬 " + replies.length, "", async () => {
+          thread.hidden = !thread.hidden;
+          if (thread.hidden) openedPosts.delete(post.id);
+          else openedPosts.add(post.id);
+        }),
+        action(mine ? "Supprimer" : "Signaler", "quiet", async () => {
+          if (!mine) return report("post", post.id);
+          if (!confirm("Supprimer cette publication ?")) return;
+          check(await client.from("posts").delete().eq("id", post.id));
+          await loadFeed();
+        }));
+      return make("article", "post", head, make("p", post.bg ? "themed bg" + post.bg : "", post.content), footer, picker, thread);
+    }));
+    if (!posts.data.length) $("postList").replaceChildren("Rien ici pour le moment. Sois le premier à publier !");
+  }
+
+  $("tabs").addEventListener("click", (event) => {
+    if (!event.target.closest('[data-tab="feed"]')) return;
+    clearMessage("feedMessage");
+    loadFeed();
+  });
+
+  handleForm("postForm", "feedMessage", "Publication...", async () => {
+    const content = $("postText").value.trim();
+    if (!content) return;
+    const chosen = $("postTopic").value;
+    check(await client.from("posts").insert({ topic: chosen, content, bg: theme_ }));
+    $("postText").value = "";
+    chooseBg(0);
+    if (topic && topic !== chosen) { topic = chosen; drawTopics(); }
+    await loadFeed();
+  });
 
   // CONTACTS ET INVITATIONS
   const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -3042,6 +3295,8 @@ Object.entries(links).forEach(([id, page]) => {
     stopRecording(false);
     closeStory();
     $("storyRow").replaceChildren();
+    $("postList").replaceChildren();
+    openedPosts.clear();
     if (error) return alert("Erreur : " + error.message);
     if (channel) client.removeChannel(channel);
     channel = me = friend = null;
