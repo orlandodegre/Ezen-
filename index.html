@@ -671,6 +671,54 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
 .reactions { margin: 8px 0 0; }
 .post .reactions[hidden] { display: none; }
 .post .reactions button { font-size: 22px; padding: 5px 8px; }
+
+/* DÉCOUVRIR : NOUVEAU DESIGN */
+#feed .hidden, #feed [hidden] { display: none !important; }
+#feed #postForm { background: #14122a; border: 1px solid #292450; border-radius: 22px; padding: 12px; }
+#feed .write { display: flex; align-items: center; gap: 9px; }
+#feed .write textarea { flex: 1; min-width: 0; margin: 0; min-height: 46px; resize: none; border-radius: 23px;
+  padding: 12px 16px; font-size: 16px; line-height: 1.3; }
+#feed .write textarea.themed { min-height: 130px; border-radius: 18px; }
+#feed .write #postSend { flex: none; width: 46px; height: 46px; padding: 0; margin: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; }
+#feed .tools { display: flex; gap: 8px; margin-top: 10px; }
+#feed .tools button, #feed .tools select { width: auto; min-width: 0; margin: 0; padding: 8px 12px; border-radius: 18px;
+  background: #1d1a38; border: 1px solid #332d5e; color: #e4e1ff; font-size: 13px; }
+#feed .tools select { flex: 1; }
+#feed #postEmojis, #feed #postThemes { margin: 10px 0 0; }
+#feed .face { flex: none; width: 46px; height: 46px; padding: 2px; margin: 0; border: 0; border-radius: 50%;
+  background: linear-gradient(135deg, #7a3cff, #ff5fa2); cursor: pointer; }
+#feed .face .avatar { width: 100%; height: 100%; border: 2px solid #14122a; box-sizing: border-box; color: white; }
+#feed .post { position: relative; padding: 0; overflow: hidden; border-radius: 22px; border-color: #292450;
+  background: linear-gradient(150deg, #1b1736, #100e22 60%); }
+#feed .post .phead { padding: 12px 12px 0; }
+#feed .post .who button { display: block; width: auto; margin: 0; padding: 0; background: none; font-size: 16px;
+  font-weight: bold; color: white; text-align: left; }
+#feed .post > p { margin: 10px 14px; font-size: 16px; }
+#feed .post > p.themed { position: relative; margin: 10px 0; border-radius: 18px; font-size: 22px; line-height: 1.4;
+  padding: 28px 34px; }
+#feed .post > p.themed::before, #feed .post > p.themed::after { content: "♡"; position: absolute; font-size: 34px; opacity: .55; }
+#feed .post > p.themed::before { top: 6px; left: 12px; transform: rotate(-15deg); }
+#feed .post > p.themed::after { bottom: 6px; right: 12px; transform: rotate(15deg); }
+#feed .tag { display: inline-block; margin: 0 14px 4px; padding: 4px 10px; border-radius: 12px; background: #3b2380;
+  color: #d9ccff; font-size: 12px; font-weight: bold; }
+#feed .stats { display: flex; justify-content: space-between; padding: 6px 14px; color: #b7b2d8; font-size: 13px; }
+#feed .post .pfoot { margin: 0 12px; padding: 4px 0; gap: 4px; border-top: 1px solid #2b2650; }
+#feed .post .pfoot button { flex: 1; background: none; color: #d8d5f2; font-size: 13px; padding: 9px 2px; }
+#feed .post .pfoot button.liked { color: #b794ff; font-weight: bold; background: #7a3cff22; }
+#feed .post .reactions { margin: 0; padding: 4px 12px 8px; justify-content: center; }
+#feed .post .thread { padding: 0 12px 12px; }
+#feed .post .phead .more { flex: none; background: none; font-size: 20px; padding: 2px 8px; }
+#feed .menu { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 12px 0; }
+#feed #myFace { flex: none; display: flex; }
+#feed .face .avatar { display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; }
+#profileSheet { position: fixed; inset: 0; z-index: 25; background: #000a; display: flex; align-items: flex-end; }
+#profileSheet .sheet { width: 100%; max-width: 480px; margin: auto auto 0; box-sizing: border-box; text-align: center;
+  background: #17142d; border-radius: 26px 26px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
+#profileSheet .avatar { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px;
+  margin: 0 auto 10px; border-radius: 50%; overflow: hidden; font-size: 36px; font-weight: bold; }
+#profileSheet .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#profileSheet p { color: #c5c1e4; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 </head>
 
@@ -853,11 +901,18 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <div id="feed">
       <div id="topics"></div>
       <form id="postForm">
-        <textarea id="postText" rows="2" maxlength="500" placeholder="Partage une pensée, visible par tous les inscrits..." required></textarea>
-        <div id="postEmojis"></div>
-        <div id="postThemes"></div>
-        <select id="postTopic" aria-label="Centre d'intérêt"></select>
-        <button type="submit">Publier</button>
+        <div class="write">
+          <span id="myFace"></span>
+          <textarea id="postText" rows="1" maxlength="500" placeholder="À quoi tu penses ?" required></textarea>
+          <button type="submit" id="postSend" aria-label="Publier"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7zM21 3L10 13.500"/></svg></button>
+        </div>
+        <div class="tools">
+          <button type="button" id="themeTool">🎨 Thème</button>
+          <button type="button" id="moodTool">😊 Humeur</button>
+          <select id="postTopic" aria-label="Centre d'intérêt"></select>
+        </div>
+        <div id="postEmojis" class="hidden"></div>
+        <div id="postThemes" class="hidden"></div>
       </form>
       <div id="feedMessage" class="message"></div>
       <div id="postList"></div>
@@ -1982,6 +2037,53 @@ Object.entries(links).forEach(([id, page]) => {
       text.setRangeText(emoji, text.selectionStart, text.selectionEnd, "end");
     })));
 
+  $("themeTool").onclick = () => { $("postThemes").classList.toggle("hidden"); $("postEmojis").classList.add("hidden"); };
+  $("moodTool").onclick = () => { $("postEmojis").classList.toggle("hidden"); $("postThemes").classList.add("hidden"); };
+
+  const ago = (date) => {
+    const minutes = Math.floor((Date.now() - new Date(date)) / 60000);
+    if (minutes < 1) return "À l'instant";
+    if (minutes < 60) return "Il y a " + minutes + " min";
+    if (minutes < 1440) return "Il y a " + Math.floor(minutes / 60) + " h";
+    return day(date) + " à " + hour(date);
+  };
+
+  // photo ronde ; si on la touche, on ouvre le profil
+  function feedFace(person, open) {
+    const avatar = make("span", "avatar");
+    setAvatar(avatar, person);
+    const ring = make(open ? "button" : "span", "face", avatar);
+    if (open) { ring.type = "button"; ring.onclick = open; }
+    return ring;
+  }
+
+  function closeProfile() { $("profileSheet")?.remove(); }
+
+  function showProfile(person, canAdd) {
+    closeProfile();
+    const avatar = make("span", "avatar");
+    setAvatar(avatar, person);
+    const sheet = make("div", "sheet", avatar, make("h3", "", person.username),
+      make("p", "", person.bio || "Pas encore de bio."));
+    if (canAdd) sheet.append(action("+ Ajouter en ami", "", async () => {
+      check(await client.rpc("add_friend", { target: person.id }));
+      closeProfile();
+      showMessage("feedMessage", "Demande d'ami envoyée à " + person.username + ".");
+      await loadFeed();
+    }));
+    sheet.append(action("Fermer", "secondary", async () => closeProfile()));
+    const back = make("div", "", sheet);
+    back.id = "profileSheet";
+    back.onclick = (event) => { if (event.target === back) closeProfile(); };
+    $("feed").append(back);
+  }
+
+  async function authors(ids) {
+    const found = await client.rpc("feed_profiles", { ids });
+    if (!found.error && found.data) return found;
+    return client.from("profiles").select("id, username, avatar_path, bio").in("id", ids);
+  }
+
   async function report(kind, id) {
     if (!confirm("Signaler ce message ?")) return;
     const { error } = await client.from("reports").insert({ kind, target_id: id });
@@ -1997,35 +2099,44 @@ Object.entries(links).forEach(([id, page]) => {
     if (turn !== feedTurn || !me) return;
     if (posts.error) return showMessage("feedMessage", "Erreur : " + posts.error.message);
     const ids = posts.data.map(p => p.id);
-    const [likes, comments, people, links] = await Promise.all([
+    const [likes, comments, links] = await Promise.all([
       client.from("post_likes").select("*").in("post_id", ids),
       client.from("post_comments").select("*").in("post_id", ids).order("id"),
-      client.from("profiles").select("id, username, avatar_path"),
       client.from("friendships").select("*")
     ]);
     if (turn !== feedTurn || !me) return;
-    const failed = likes.error || comments.error || people.error || links.error;
+    if (likes.error || comments.error || links.error) {
+      return showMessage("feedMessage", "Erreur : " + (likes.error || comments.error || links.error).message);
+    }
+    const people = await authors([...new Set([me.id, ...posts.data.map(p => p.user_id), ...comments.data.map(c => c.user_id)])]);
+    if (turn !== feedTurn || !me) return;
+    const failed = people.error;
     if (failed) return showMessage("feedMessage", "Erreur : " + failed.message);
     const byId = new Map(people.data.map(p => [p.id, p]));
     const known = new Set(links.data.flatMap(l => [l.requester_id, l.addressee_id]));
-    const face = (person) => {
-      const avatar = make("span", "avatar");
-      setAvatar(avatar, person);
-      return avatar;
-    };
+    $("myFace").replaceChildren(feedFace(byId.get(me.id) || { username: "Moi" }));
 
     $("postList").replaceChildren(...posts.data.map(post => {
       const author = byId.get(post.user_id) || { username: "Membre" };
       const mine = post.user_id === me.id;
-      const when = make("small", "", post.topic + " · " + day(post.created_at) + " à " + hour(post.created_at));
-      const head = make("div", "phead", face(author), make("div", "who", make("strong", "", author.username), when));
-      if (!mine && !known.has(post.user_id)) {
-        head.append(action("+ Ajouter", "", async () => {
-          check(await client.rpc("add_friend", { target: post.user_id }));
-          showMessage("feedMessage", "Demande d'ami envoyée à " + author.username + ".");
-          await loadFeed();
-        }));
-      }
+      const open = () => showProfile(author, !mine && !known.has(post.user_id));
+      const name = action(author.username, "", async () => open());
+      const when = make("small", "", ago(post.created_at) + " · 🌍");
+      const menu = make("div", "menu");
+      menu.hidden = true;
+      const head = make("div", "phead", feedFace(author, open), make("div", "who", name, when),
+        action("•••", "more", async () => { menu.hidden = !menu.hidden; }));
+      menu.append(action(mine ? "Supprimer" : "Signaler", "", async () => {
+        if (!mine) return report("post", post.id);
+        if (!confirm("Supprimer cette publication ?")) return;
+        check(await client.from("posts").delete().eq("id", post.id));
+        await loadFeed();
+      }));
+      if (!mine && !known.has(post.user_id)) menu.prepend(action("+ Ajouter", "", async () => {
+        check(await client.rpc("add_friend", { target: post.user_id }));
+        showMessage("feedMessage", "Demande d'ami envoyée à " + author.username + ".");
+        await loadFeed();
+      }));
 
       const reacted = likes.data.filter(l => l.post_id === post.id);
       const own = reacted.find(l => l.user_id === me.id);
@@ -2040,14 +2151,15 @@ Object.entries(links).forEach(([id, page]) => {
       const replies = comments.data.filter(c => c.post_id === post.id);
       const thread = make("div", "");
       thread.hidden = !openedPosts.has(post.id);
+      thread.className = "thread";
 
       replies.forEach(reply => {
         const who = byId.get(reply.user_id) || { username: "Membre" };
-        const own = reply.user_id === me.id;
-        thread.append(make("div", "comment", face(who),
+        const isMine = reply.user_id === me.id;
+        thread.append(make("div", "comment", feedFace(who, () => showProfile(who, !isMine && !known.has(reply.user_id))),
           make("div", "who", make("strong", "", who.username), make("p", "", reply.content)),
-          action(own ? "Supprimer" : "Signaler", "quiet", async () => {
-            if (!own) return report("comment", reply.id);
+          action(isMine ? "Supprimer" : "Signaler", "quiet", async () => {
+            if (!isMine) return report("comment", reply.id);
             if (!confirm("Supprimer ce commentaire ?")) return;
             check(await client.from("post_comments").delete().eq("id", reply.id));
             await loadFeed();
@@ -2071,22 +2183,25 @@ Object.entries(links).forEach(([id, page]) => {
       };
       thread.append(form);
 
+      const toggleThread = async () => {
+        thread.hidden = !thread.hidden;
+        if (thread.hidden) openedPosts.delete(post.id);
+        else openedPosts.add(post.id);
+      };
+      const stats = make("div", "stats",
+        make("span", "", reacted.length ? top + " " + reacted.length : ""),
+        make("span", "", replies.length + (replies.length > 1 ? " commentaires" : " commentaire")));
       const footer = make("div", "pfoot",
-        action(reacted.length ? top + " " + reacted.length : "👍 Réagir", own ? "liked" : "", async () => {
-          picker.hidden = !picker.hidden;
-        }),
-        action("💬 " + replies.length, "", async () => {
-          thread.hidden = !thread.hidden;
-          if (thread.hidden) openedPosts.delete(post.id);
-          else openedPosts.add(post.id);
-        }),
-        action(mine ? "Supprimer" : "Signaler", "quiet", async () => {
-          if (!mine) return report("post", post.id);
-          if (!confirm("Supprimer cette publication ?")) return;
-          check(await client.from("posts").delete().eq("id", post.id));
-          await loadFeed();
+        action((own ? own.emoji : "👍") + " J'aime", own ? "liked" : "", async () => { picker.hidden = !picker.hidden; }),
+        action("💬 Commenter", "", toggleThread),
+        action("↪ Partager", "", async () => {
+          const text = post.content + "\n— " + author.username + " sur EZEN " + location.origin + location.pathname;
+          if (navigator.share) return navigator.share({ text }).catch(() => {});
+          await navigator.clipboard.writeText(text);
+          showMessage("feedMessage", "Copié !");
         }));
-      return make("article", "post", head, make("p", post.bg ? "themed bg" + post.bg : "", post.content), footer, picker, thread);
+      return make("article", "post", head, menu, make("p", post.bg ? "themed bg" + post.bg : "", post.content),
+        make("span", "tag", post.topic), stats, footer, picker, thread);
     }));
     if (!posts.data.length) $("postList").replaceChildren("Rien ici pour le moment. Sois le premier à publier !");
   }
@@ -2097,7 +2212,7 @@ Object.entries(links).forEach(([id, page]) => {
     loadFeed();
   });
 
-  handleForm("postForm", "feedMessage", "Publication...", async () => {
+  handleForm("postForm", "feedMessage", null, async () => {
     const content = $("postText").value.trim();
     if (!content) return;
     const chosen = $("postTopic").value;
@@ -3296,6 +3411,7 @@ Object.entries(links).forEach(([id, page]) => {
     closeStory();
     $("storyRow").replaceChildren();
     $("postList").replaceChildren();
+    closeProfile();
     openedPosts.clear();
     if (error) return alert("Erreur : " + error.message);
     if (channel) client.removeChannel(channel);
