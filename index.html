@@ -746,6 +746,96 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
 #blockedList > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 #blockedList strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #blockedList button { width: auto; margin: 0; padding: 8px 14px; }
+
+/* NOUVELLE INTERFACE */
+body { background: radial-gradient(120% 45% at 100% 0, #3a1d7a 0, transparent 60%),
+  radial-gradient(90% 35% at 0 30%, #4a1458 0, transparent 65%), #08061a fixed; }
+body.app main { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+#tabs, #members .top small, #members .top #addButton, #members .top [data-go="profile"] { display: none !important; }
+#members .top .logo { font-size: 30px; font-weight: 800; letter-spacing: -1px; }
+#members .actions .round { width: 42px; height: 42px; border-radius: 15px; background: #ffffff0f; border: 1px solid #ffffff17; }
+
+#members[data-tab="chats"] #storyRow { display: flex; margin-bottom: 14px; }
+#members #storyRow .avatar, #members[data-tab="stories"] #storyRow .avatar { border-radius: 36%; border: 3px solid transparent;
+  background-clip: padding-box; box-shadow: 0 0 0 2px #a855f7, 0 0 0 4px #ff5fa255; }
+#members #storyRow .avatar img { border-radius: 33%; }
+#members #storyRow { padding: 2px 2px 6px; }
+#members #storyRow button { overflow: visible; padding-top: 5px; }
+
+#filters { display: none; gap: 2px; margin-bottom: 14px; padding: 4px; border-radius: 16px; background: #ffffff0c; }
+#members[data-tab="chats"] #filters, #members[data-tab="friends"] #filters { display: flex; }
+#filters button { flex: 1; width: auto; margin: 0; padding: 9px 4px; border-radius: 12px; background: none;
+  color: #a9a4cc; font-size: 13px; font-weight: 600; }
+#filters button.on { background: linear-gradient(135deg, #7c4dff, #a44bf0); color: white; }
+#members[data-tab="chats"] #search { display: none; }
+#members[data-tab="chats"].searching #search { display: block; }
+#members[data-filter="unread"] #memberList .member:not(.unread),
+#members[data-filter="groups"] #memberList .member:not([data-group]) { display: none !important; }
+#memberList .member, #friendList .member { border-radius: 22px; background: #ffffff0a; border: 1px solid #ffffff10; padding: 12px; }
+#memberList .member.unread { background: linear-gradient(100deg, #7c4dff33, #ff5fa218); border-color: #8b5cf655; }
+#memberList .member .avatar { width: 50px; height: 50px; }
+
+nav#nav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 456px; height: 70px;
+  padding: 0 4px; z-index: 5; border-radius: 28px; background: #171231f2; border: 1px solid #ffffff18;
+  box-shadow: 0 12px 30px #0008; }
+nav#nav button { position: relative; flex: 1; min-width: 0; margin: 0; padding: 6px 0; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; background: none; border: 0; color: #9a95bd; font-size: 10.5px; }
+nav#nav button.on { color: #b49bff; }
+nav#nav button.plus { flex: none; width: 58px; height: 58px; justify-content: center; margin: -34px 4px 0; padding: 0;
+  border-radius: 22px; color: white; background: linear-gradient(135deg, #7c4dff, #ff5fa2); box-shadow: 0 8px 22px #7c4dff88; }
+nav#nav #unreadTotal { position: absolute; top: 0; right: 10px; min-width: 18px; padding: 1px 5px; margin: 0;
+  border-radius: 10px; background: #ff3d77; color: white; font-size: 11px; }
+nav#nav #unreadTotal[hidden] { display: none; }
+
+#chatMenu { z-index: 26; align-items: flex-end; padding: 0; }
+#chatMenu:not([hidden]) { display: flex; }
+#chatMenu .card { width: 100%; max-width: 480px; max-height: 92dvh; overflow: auto; margin: auto auto 0; text-align: left;
+  border-radius: 34px 34px 0 0; background: #14102b; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+#chatMenu .grab { display: block; width: 44px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: #ffffff2e; }
+#chatMenuTitle { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+#chatMenuTitle .avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px;
+  border-radius: 50%; overflow: hidden; }
+#chatMenuTitle .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#chatMenuTitle small { display: block; font-size: 13px; font-weight: normal; color: #9a95bd; }
+#chatMenu .flamecard { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 12px; padding: 18px;
+  text-align: left; border-radius: 26px; background: #ffffff0a; border: 1px solid #ffffff14; color: white; opacity: 1; }
+#chatMenu .flamecard.on { background: linear-gradient(135deg, #5a1f4d, #6b2a1c); border-color: #ff8a5c55; }
+.ic { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#chatMenu .flamecard .ic { width: 52px; height: 52px; fill: #77728f; stroke: none; }
+#chatMenu .flamecard.on .ic { fill: #ff8a2e; filter: drop-shadow(0 0 10px #ff5f2e99); }
+.flametext { flex: 1; min-width: 0; }
+.flametext small { display: block; font-size: 13px; color: #b7b2d8; }
+.flametext strong { display: block; font-size: 20px; }
+.switch { flex: none; width: 56px; height: 32px; padding: 3px; box-sizing: border-box; border-radius: 16px; background: #3a3556; }
+.switch i { display: block; width: 26px; height: 26px; border-radius: 50%; background: white; transition: margin .2s; }
+.flamecard.on .switch { background: linear-gradient(90deg, #ff3d77, #ffa02e); }
+.flamecard.on .switch i { margin-left: 24px; }
+#chatMenu .group { margin-bottom: 10px; border-radius: 22px; overflow: hidden; background: #ffffff0a; }
+#chatMenu .item { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 14px 16px;
+  text-align: left; background: none; border: 0; border-radius: 0; color: white; }
+#chatMenu .item + .item { border-top: 1px solid #ffffff10; }
+#chatMenu .item small { display: block; font-size: 12px; font-weight: normal; color: #9a95bd; }
+#chatMenu .item small:empty { display: none; }
+#chatMenu .item.danger { color: #ff6b85; }
+#chatMenu .shut { width: 100%; margin: 0; background: none; color: #9a95bd; }
+
+#profile > .back, #profile > h2 ~ h2 { display: none; }
+#profile .panel.center { background: none; border: 0; box-shadow: none; margin-bottom: 0; }
+#profileAvatar { width: 112px; height: 112px; margin: 0 auto; border-radius: 36%; overflow: hidden;
+  box-shadow: 0 0 0 3px #a855f7, 0 0 0 6px #ff5fa255; }
+#profile #myCount { display: none; }
+#heroName { text-align: center; margin: 4px 0; font-size: 23px; }
+#heroBio { text-align: center; margin: 0 0 16px; color: #a9a4cc; overflow-wrap: anywhere; }
+#heroStats { display: flex; gap: 10px; margin-bottom: 14px; }
+#heroStats div { flex: 1; min-width: 0; padding: 14px 4px; text-align: center; border-radius: 22px; background: #ffffff0a; border: 1px solid #ffffff12; }
+#heroStats b { display: block; font-size: 24px; }
+#heroStats small { font-size: 11px; color: #a9a4cc; }
+#profile .menurow { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0 0 8px;
+  padding: 16px; border-radius: 18px; background: #ffffff0a; border: 1px solid #ffffff10; color: white; text-align: left; }
+#profile .menurow::after { content: "›"; color: #8f8ab0; font-size: 22px; line-height: 1; }
+#profile .menurow[aria-expanded="true"]::after { transform: rotate(90deg); }
+#profile .fold:not(.open) { display: none; }
+#profile .menurow:has(+ #blockedPanel[hidden]) { display: none; }
 </style>
 </head>
 
@@ -876,6 +966,9 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
       <button type="button" class="link" id="photoButton">Changer ma photo</button>
       <input id="photoInput" type="file" accept="image/*" hidden>
     </div>
+    <h3 id="heroName"></h3>
+    <p id="heroBio"></p>
+    <div id="heroStats"><div><b id="statFriends">0</b><small>amis</small></div><div><b id="statFlame">0</b><small>meilleure flamme</small></div><div><b id="statPosts">0</b><small>pensées</small></div></div>
     <div id="profileMessage" class="message"></div>
     <form id="profileForm" class="panel">
       <label for="profileUsername">Pseudo</label>
@@ -909,6 +1002,7 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     <div class="top">
       <div><div class="logo">EZEN.</div><small>Connectés autrement.</small></div>
       <div class="actions">
+        <button type="button" class="round secondary" id="searchToggle" aria-label="Rechercher"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
         <button type="button" class="round secondary" id="notifButton" data-go="notifications" aria-label="Invitations"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 8h17c0-1-2.500-2-2.500-8M10 20.5a2 2 0 0 0 4 0"/></svg></button>
         <button type="button" class="round secondary" data-go="profile" aria-label="Profil"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7"/></svg></button>
         <button type="button" class="round" id="addButton" aria-label="Ajouter un contact">＋</button>
@@ -922,6 +1016,9 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
     </div>
     <div id="storyRow"></div>
     <input id="storyFile" type="file" accept="image/*,video/*" hidden>
+    <div id="filters">
+      <button type="button" data-filter="all" class="on">Tout</button><button type="button" data-filter="unread">Non lus</button><button type="button" data-filter="groups">Groupes</button><button type="button" data-filter="friends">Amis</button>
+    </div>
     <input id="search" type="search" placeholder="Rechercher une discussion...">
     <div id="membersMessage" class="message"></div>
     <div id="memberList"></div>
@@ -1109,6 +1206,7 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
   </div></div>
 
   <div id="chatMenu" class="overlay" hidden><div class="card">
+    <i class="grab"></i>
     <h3 id="chatMenuTitle"></h3>
     <div id="chatMenuButtons"></div>
   </div></div>
@@ -1123,6 +1221,14 @@ button.back { width: auto; margin-bottom: 8px; padding-left: 0; }
 
 
 </main>
+<nav id="nav">
+  <button type="button" data-view="chats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c-4.7 0-8.5 3.2-8.5 7.2 0 2.2 1.1 4.1 2.9 5.4l-.9 3.9 4.2-2.3c.7.1 1.5.2 2.3.2 4.7 0 8.500-3.2 8.500-7.2S16.700 4 12 4z"/></svg><span>Discussions</span></button>
+  <button type="button" data-view="stories"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="11 3"/><path d="M10 8.500l5 3.500-5 3.500z"/></svg><span>Stories</span></button>
+  <button type="button" class="plus" aria-label="Ajouter un ami ou un groupe"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-view="feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg><span>Découvrir</span></button>
+  <button type="button" data-go="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.500 3.300-6.500 7.500-6.500s7.500 2 7.500 6.500"/></svg><span>Profil</span></button>
+</nav>
+
 
 <footer>
   © 2026 EZEN - Connectés autrement.
@@ -1368,6 +1474,8 @@ Object.entries(links).forEach(([id, page]) => {
       .select("username, bio, avatar_path, show_online, show_badges").eq("id", me.id).single();
     if (error) return showMessage("profileMessage", "Erreur : " + error.message);
     $("profileUsername").value = data.username;
+    $("heroName").textContent = data.username;
+    $("heroBio").textContent = data.bio || "";
     $("profileBio").value = data.bio;
     $("setOnline").value = data.show_online === false ? "0" : "1";
     $("setBadges").value = data.show_badges === false ? "0" : "1";
@@ -2341,44 +2449,87 @@ Object.entries(links).forEach(([id, page]) => {
     $("chatMenu").hidden = false;
   }
 
+  const MENU_ICONS = {
+    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c0-4.500 3.300-6.500 7.500-6.500s7.500 2 7.500 6.500",
+    remove: "M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c0-4 3-6 7-6s7 2 7 6M17 11h5",
+    block: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.600 5.600l12.800 12.800",
+    flag: "M5 21V4h11l-2 4 2 4H5",
+    flame: "M12.500 2c1 4.500 6.500 6.500 6.500 12.500a7 7 0 0 1-14 0c0-3 1.600-5 3.200-6.800 0 2 1 3.200 2.100 3.600C9.500 8 11.500 5.500 12.500 2z"
+  };
+  function lineIcon(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "ic ic-" + name);
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", MENU_ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
   async function openChatMenu() {
     const person = friend, link = linkId;
-    const { data } = await client.from("flame_off").select("*");
+    const [off, fire] = await Promise.all([client.from("flame_off").select("*"), client.rpc("streaks")]);
     if (friend !== person) return;
-    const rows = (data || []).filter(x => x.user_id === person.id || x.friend_id === person.id);
+    const rows = (off.data || []).filter(x => x.user_id === person.id || x.friend_id === person.id);
     const mine = rows.some(x => x.user_id === me.id);
     const theirs = rows.some(x => x.user_id === person.id);
+    const days = (fire.data || []).find(f => f.friend_id === person.id)?.days || 0;
+    const active = !mine && !theirs;
     const close = () => { $("chatMenu").hidden = true; };
     const done = (text) => { close(); showMessage("chatMessage", text); };
+    const fail = (error) => { close(); showMessage("chatMessage", "Erreur : " + error.message); };
 
-    const flames = [mine ? "Réactiver les flammes" : "Désactiver les flammes", async () => {
+    const avatar = make("span", "avatar");
+    setAvatar(avatar, person);
+    $("chatMenuTitle").replaceChildren(avatar, make("span", "", person.username,
+      make("small", "", isOnline(person) ? "En ligne" : "Hors ligne")));
+
+    const card = make("button", "flamecard" + (active ? " on" : ""), lineIcon("flame"),
+      make("span", "flametext",
+        make("small", "", active ? "Flammes actives" : mine ? "Flammes désactivées" : person.username + " les a désactivées"),
+        make("strong", "", !active ? "Pas de flammes ici" : days ? days + (days > 1 ? " jours" : " jour") : "Pas encore de série")),
+      make("span", "switch", make("i", "")));
+    card.type = "button";
+    card.setAttribute("role", "switch");
+    card.setAttribute("aria-checked", String(active));
+    card.disabled = theirs && !mine;   // seule la personne qui a coupé peut remettre
+    card.onclick = async () => {
+      card.disabled = true;
       const { error } = mine
         ? await client.from("flame_off").delete().eq("user_id", me.id).eq("friend_id", person.id)
         : await client.from("flame_off").insert({ friend_id: person.id });
-      if (error) throw error;
+      if (error) return fail(error);
       resetFlame();
       await loadFlame();
-      done(!mine ? "Flammes désactivées pour cette discussion."
-        : theirs ? person.username + " a aussi désactivé les flammes." : "Flammes réactivées.");
-    }];
+      if (friend === person && !$("chatMenu").hidden) await openChatMenu();
+    };
 
-    menuButtons(person.username, [
-      flames,
-      ["Retirer ce contact", async () => {
-        if (!confirm("Retirer ce contact ?")) return;
-        const { error } = await client.from("friendships").delete().eq("id", link);
-        if (error) throw error;
-        close();
-        openMembers();
-      }],
-      ["Bloquer", async () => {
-        if (!confirm("Bloquer " + person.username + " ? Vous ne pourrez plus vous écrire.")) return;
-        const { error } = await client.rpc("block_user", { target: person.id });
-        if (error) throw error;
-        close();
-        openMembers();
-      }, true],
-      ["Signaler", async () => menuButtons("Pourquoi signaler ?", [
+    const item = (icon, label, note, run, danger) => {
+      const button = make("button", "item" + (danger ? " danger" : ""), lineIcon(icon),
+        make("span", "", label, make("small", "", note)));
+      button.type = "button";
+      button.onclick = run;
+      return button;
+    };
+    const profile = item("user", "Voir le profil", "", async () => { close(); openFriend(person, link, true); });
+    const removeIt = item("remove", "Retirer ce contact", "", async () => {
+      if (!confirm("Retirer ce contact ?")) return;
+      const { error } = await client.from("friendships").delete().eq("id", link);
+      if (error) return fail(error);
+      close();
+      openMembers();
+    });
+    const block = item("block", "Bloquer", "Vous ne pourrez plus vous écrire", async () => {
+      if (!confirm("Bloquer " + person.username + " ? Vous ne pourrez plus vous écrire.")) return;
+      const { error } = await client.rpc("block_user", { target: person.id });
+      if (error) return fail(error);
+      close();
+      openMembers();
+    }, true);
+    const reportIt = item("flag", "Signaler", person.username + " ne sera pas prévenu(e)", async () =>
+      menuButtons("Pourquoi signaler ?", [
         ...["Insultes ou harcèlement", "Contenu choquant", "Faux compte", "Arnaque", "Autre"].map(reason =>
           [reason, async () => {
             const { error } = await client.from("user_reports").insert({ reported_id: person.id, reason });
@@ -2386,10 +2537,16 @@ Object.entries(links).forEach(([id, page]) => {
             done("Merci, c'est signalé.");
           }]),
         ["Annuler", async () => close()]
-      ]), true],
-      ["Fermer", async () => close()]
-    ]);
+      ]), true);
+    const shut = make("button", "shut", "Fermer");
+    shut.type = "button";
+    shut.onclick = close;
+
+    $("chatMenuButtons").replaceChildren(card, make("div", "group", profile, removeIt),
+      make("div", "group", block, reportIt), shut);
+    $("chatMenu").hidden = false;
   }
+  $("chatMenu").onclick = (event) => { if (event.target === $("chatMenu")) $("chatMenu").hidden = true; };
 
   async function loadBlocked() {
     const ids = [...await blockedIds()];
@@ -2413,6 +2570,79 @@ Object.entries(links).forEach(([id, page]) => {
     }));
   }
   document.querySelectorAll('[data-go="profile"]').forEach(el => el.addEventListener("click", () => loadBlocked()));
+
+  // BARRE DU BAS, FILTRES ET PROFIL
+  const tabButton = (name) => document.querySelector('#tabs button[data-tab="' + name + '"]');
+  $("tabs").querySelector('[data-tab="chats"]').append($("unreadTotal"));
+  document.querySelector('#nav [data-view="chats"]').append($("unreadTotal"));
+
+  function syncNav() {
+    const page = document.querySelector(".page.active")?.id;
+    const tab = $("members").dataset.tab;
+    document.querySelectorAll("#nav [data-view]").forEach(b => b.classList.toggle("on",
+      page === "members" && (b.dataset.view === tab || (b.dataset.view === "chats" && tab === "friends"))));
+    document.querySelector('#nav [data-go="profile"]').classList.toggle("on", page === "profile");
+    document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on",
+      b.dataset.filter === (tab === "friends" ? "friends" : $("members").dataset.filter || "all")));
+    if (page === "profile") {
+      $("heroName").textContent = $("profileUsername").value;
+      $("heroBio").textContent = $("profileBio").value;
+    }
+  }
+  const watch = new MutationObserver(syncNav);
+  document.querySelectorAll(".page").forEach(p => watch.observe(p, { attributes: true, attributeFilter: ["class", "data-tab", "data-filter"] }));
+
+  function showView(name, filter = "all") {
+    openMembers();
+    $("members").dataset.filter = filter;
+    tabButton(name).click();
+    syncNav();
+  }
+  document.querySelectorAll("#nav [data-view]").forEach(b => b.onclick = () => showView(b.dataset.view));
+  document.querySelector("#nav .plus").onclick = () => $("addButton").click();
+  document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+    const filter = b.dataset.filter;
+    $("members").dataset.filter = filter;
+    tabButton(filter === "friends" ? "friends" : "chats").click();
+    syncNav();
+  });
+  $("searchToggle").onclick = () => {
+    if ($("members").dataset.tab !== "chats") showView("chats");
+    const open = $("members").classList.toggle("searching");
+    if (open) return $("search").focus();
+    $("search").value = "";
+    filterList();
+  };
+
+  async function loadHero() {
+    const [stats, posts] = await Promise.all([
+      client.rpc("profile_stats", { target: me.id }),
+      client.from("posts").select("id").eq("user_id", me.id)
+    ]);
+    if (!me) return;
+    $("statFriends").textContent = stats.data?.[0]?.friends || 0;
+    $("statFlame").textContent = Math.max(0, stats.data?.[0]?.best || 0);
+    $("statPosts").textContent = posts.data?.length || 0;
+    syncNav();
+  }
+  document.querySelectorAll('[data-go="profile"]').forEach(el => el.addEventListener("click", () => loadHero()));
+
+  // chaque réglage du profil s'ouvre quand on touche sa ligne
+  [["Modifier mon profil", $("profileForm")],
+   ["Mon code ami", $("myCode").closest(".panel")],
+   ["Notifications", $("pushButton").closest(".panel")],
+   ["Confidentialité", $("setOnline").closest(".panel")],
+   ["Mes badges", $("myBadges").closest(".panel")],
+   ["Personnes bloquées", $("blockedPanel")]].forEach(([label, panel]) => {
+    const line = document.createElement("button");
+    line.type = "button";
+    line.className = "menurow";
+    line.textContent = label;
+    line.setAttribute("aria-expanded", "false");
+    line.onclick = () => line.setAttribute("aria-expanded", String(panel.classList.toggle("open")));
+    panel.classList.add("fold");
+    panel.before(line);
+  });
 
   // CONTACTS ET INVITATIONS
   const hour = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -2563,6 +2793,7 @@ Object.entries(links).forEach(([id, page]) => {
         () => openChat(asGroup(g)), meta);
       el.classList.toggle("unread", unread > 0);
       el.dataset.name = g.name.toLowerCase();
+      el.dataset.group = "1";
       chats.push([last ? last.id : 0, el]);
     });
     $("memberList").replaceChildren(...chats.sort((a, b) => b[0] - a[0]).map(c => c[1]));
